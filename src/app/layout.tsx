@@ -2,11 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { CartProvider } from '@/context/CartContext';
 import { AuthProvider } from '@/context/AuthContext';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import CartDrawer from '@/components/layout/CartDrawer';
+import StoreLayoutWrapper from '@/components/layout/StoreLayoutWrapper';
 import PixelScripts from '@/components/common/PixelScripts';
-import ZenBackgroundAnimation from '@/components/layout/ZenBackgroundAnimation';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://lolastudio.lk'),
@@ -54,14 +51,10 @@ export default function RootLayout({
         <link rel="icon" href="/logo.png" />
       </head>
       <body className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#22201E] relative">
-        <ZenBackgroundAnimation />
         <AuthProvider>
           <CartProvider>
             <PixelScripts />
-            <Navbar />
-            <CartDrawer />
-            <main className="flex-1">{children}</main>
-            <Footer />
+            <StoreLayoutWrapper>{children}</StoreLayoutWrapper>
           </CartProvider>
         </AuthProvider>
       </body>

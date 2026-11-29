@@ -169,7 +169,7 @@ export default function AdminDashboardPage() {
           label="Low Stock Alerts"
           value={`${lowStock.length + outStock.length} SKUs`}
           sub={
-            <Link href="/admin/categories" className="text-red-600 font-semibold hover:underline flex items-center gap-1">
+            <Link href="/admin/inventory" className="text-red-600 font-semibold hover:underline flex items-center gap-1">
               View inventory <ArrowRight className="w-3 h-3" />
             </Link>
           }
@@ -218,12 +218,12 @@ export default function AdminDashboardPage() {
                         {order.orderNumber}
                       </td>
                       <td className="py-3 px-4">
-                        <p className="font-semibold text-[#22201E]">{order.customer.name}</p>
-                        <p className="text-[#A09890] text-[10px]">{order.customer.phone}</p>
+                        <p className="font-semibold text-[#22201E]">{order.customer?.name || 'Customer'}</p>
+                        <p className="text-[#A09890] text-[10px]">{order.customer?.phone || '—'}</p>
                       </td>
-                      <td className="py-3 px-4 text-[#7A756B]">{order.customer.district}</td>
+                      <td className="py-3 px-4 text-[#7A756B]">{order.customer?.district || 'Islandwide'}</td>
                       <td className="py-3 px-4 font-bold text-[#22201E]">
-                        LKR {order.total.toLocaleString()}
+                        LKR {(order.total || 0).toLocaleString()}
                       </td>
                       <td className="py-3 px-4">
                         <StatusBadge status={order.status} />

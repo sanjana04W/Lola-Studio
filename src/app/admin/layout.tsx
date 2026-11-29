@@ -1,50 +1,239 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import {
   LayoutDashboard,
-  Package,
   ShoppingBag,
+  Package,
+  Star,
+  SlidersHorizontal,
+  Boxes,
+  Tag,
+  BarChart3,
+  Quote,
+  Truck,
+  Clock,
   Users,
-  Layers,
+  MessageSquare,
   Settings,
   LogOut,
   ExternalLink,
   Menu,
   X,
-  ChevronRight,
+  ChevronDown,
+  Check,
+  Shield,
+  ShieldCheck,
+  Bell,
+  ArrowUpRight,
 } from 'lucide-react';
 
-const NAV_ITEMS = [
-  { name: 'Dashboard',          href: '/admin',              icon: LayoutDashboard },
-  { name: 'Orders',             href: '/admin/orders',       icon: ShoppingBag },
-  { name: 'Products',           href: '/admin/products',     icon: Package },
-  { name: 'Categories & Stock', href: '/admin/categories',   icon: Layers },
-  { name: 'Customers',          href: '/admin/customers',    icon: Users },
-  { name: 'Settings & Pixels',  href: '/admin/settings',     icon: Settings },
+/* ─────────────────────────── Types ─────────────────────────── */
+interface NavItem {
+  name: string;
+  href: string;
+  icon: React.ElementType;
+  badge?: number | string;
+}
+
+interface AdminNotification {
+  id: string;
+  title: string;
+  time: string;
+  customerName: string;
+  details: string;
+  unread: boolean;
+  link: string;
+}
+
+/* ─────────────────────── Static Data ───────────────────────── */
+const INITIAL_NOTIFICATIONS: AdminNotification[] = [
+  {
+    id: 'notif-1',
+    title: 'New Order: LF-20261016-8622',
+    time: '16 Oct, 13:02',
+    customerName: 'wenuri',
+    details: 'LKR 16,700 • 2 item(s) • Colombo',
+    unread: true,
+    link: '/admin/orders?search=LF-20261016-8622',
+  },
+  {
+    id: 'notif-2',
+    title: 'New Order: LIL-2025-001',
+    time: '16 Oct, 10:58',
+    customerName: 'Anushka Senanayake',
+    details: 'LKR 6,150 • 1 item(s) • Colombo',
+    unread: true,
+    link: '/admin/orders?search=LIL-2025-001',
+  },
 ];
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const pathname  = usePathname();
-  const router    = useRouter();
-  const { isAdmin, role, logout, loading } = useAuth();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+const NAV_ITEMS: NavItem[] = [
+  { name: 'Dashboard',           href: '/admin',              icon: LayoutDashboard },
+  { name: 'Order Management',    href: '/admin/orders',       icon: ShoppingBag, badge: 2 },
+  { name: 'Product Catalog',     href: '/admin/products',     icon: Package },
+  { name: 'Featured Products',   href: '/admin/featured',     icon: Star },
+  { name: 'Master Data',         href: '/admin/categories',   icon: SlidersHorizontal },
+  { name: 'Stock & Inventory',   href: '/admin/inventory',    icon: Boxes },
+  { name: 'Promotions & Offers', href: '/admin/promotions',   icon: Tag },
+  { name: 'Analytics',           href: '/admin/analytics',    icon: BarChart3 },
+  { name: 'Testimonials',        href: '/admin/testimonials', icon: Quote },
+  { name: 'Delivery & Shipping', href: '/admin/shipping',     icon: Truck },
+  { name: 'Audit Logs',          href: '/admin/logs',         icon: Clock },
+  { name: 'User Management',     href: '/admin/customers',    icon: Users },
+  { name: 'Messages',            href: '/admin/messages',     icon: MessageSquare },
+  { name: 'System Settings',     href: '/admin/settings',     icon: Settings },
+];
 
-  React.useEffect(() => {
-    if (!loading && !isAdmin && pathname !== '/admin/login') {
+/* ─────────────────────── Sidebar View ──────────────────────── */
+interface SidebarViewProps {
+  currentPath: string;
+  role: string;
+  onCloseMobile?: () => void;
+  onLogout: () => void;
+}
+
+function SidebarView({ currentPath, role, onCloseMobile, onLogout }: SidebarViewProps) {
+  return (
+    <div className="flex flex-col h-full bg-white text-[#22201E]">
+      {/* Brand Header */}
+      <div className="px-6 py-5 border-b border-[#E8E4DC]">
+        <Link href="/admin" className="flex items-center gap-3 group">
+          <div className="relative w-9 h-9 flex-shrink-0">
+            <Image src="/logo.png" alt="Lola Studio" fill className="object-contain" priority />
+          </div>
+          <div className="flex flex-col">
+            <span className="font-serif font-bold text-sm tracking-[0.12em] text-[#22201E] uppercase leading-tight group-hover:text-[#C5A059] transition-colors">
+              Lola Studio
+            </span>
+            <span className="text-[9px] font-bold tracking-[0.22em] text-[#C5A059] uppercase leading-none mt-1">
+              Operations Panel
+            </span>
+          </div>
+        </Link>
+      </div>
+
+      {/* Nav Group Label */}
+      <div className="px-5 pt-4 pb-2 flex items-center justify-between">
+        <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-[#8E8A80]">Navigation</span>
+        <span className="text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/40">
+          {role === 'owner' ? 'Owner' : 'Staff'}
+        </span>
+      </div>
+
+      {/* Nav Items */}
+      <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
+        {NAV_ITEMS.map((item) => {
+          const active =
+            item.href === '/admin' ? currentPath === '/admin' : currentPath.startsWith(item.href);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              prefetch={true}
+              onClick={onCloseMobile}
+              className={`flex items-center gap-3 px-3.5 py-2.5 text-xs transition-all group ${
+                active
+                  ? 'bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/60 font-semibold rounded-2xl shadow-[0_1px_3px_rgba(197,160,89,0.12)]'
+                  : 'text-[#5A5650] hover:text-[#22201E] hover:bg-[#FAF7F2] font-medium rounded-xl'
+              }`}
+            >
+              <Icon
+                className={`w-4 h-4 flex-shrink-0 ${
+                  active ? 'text-[#8B6914]' : 'text-[#8E8A80] group-hover:text-[#22201E]'
+                }`}
+              />
+              <span className="leading-none">{item.name}</span>
+              {item.badge && (
+                <span
+                  className={`ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    active ? 'bg-[#8B6914] text-white' : 'bg-[#C5A059] text-white'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Bottom Actions */}
+      <div className="p-3 border-t border-[#E8E4DC] space-y-2 bg-[#FAF9F6]">
+        <div className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[#E8E4DC] bg-white text-[11px] font-semibold text-[#5A5650] shadow-sm">
+          <Shield className="w-3.5 h-3.5 text-[#C5A059]" />
+          FULL OWNER ACCESS
+        </div>
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[#E8E4DC] bg-white text-[11px] font-medium text-[#5A5650] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-colors shadow-sm"
+        >
+          <ExternalLink className="w-3.5 h-3.5 text-[#8E8A80]" />
+          Visit Online Store
+        </a>
+        <button
+          onClick={onLogout}
+          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-red-100 bg-red-50/60 text-[11px] font-semibold text-red-600 hover:bg-red-100/80 transition-colors shadow-sm"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Logout
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────── Main Layout ───────────────────────── */
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { isAdmin, role, logout, switchRole, loading } = useAuth();
+
+  const [mounted, setMounted] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [roleMenuOpen, setRoleMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AdminNotification[]>(INITIAL_NOTIFICATIONS);
+
+  const roleDropdownRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  const unreadCount = notifications.filter((n) => n.unread).length;
+
+  useEffect(() => { setMounted(true); }, []);
+
+  // Close all dropdowns on outside click
+  useEffect(() => {
+    function onOutside(e: MouseEvent) {
+      if (roleDropdownRef.current && !roleDropdownRef.current.contains(e.target as Node)) {
+        setRoleMenuOpen(false);
+      }
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  const currentPath = pathname || '';
+
+  useEffect(() => {
+    if (mounted && !loading && !isAdmin && currentPath !== '/admin/login') {
       router.push('/admin/login');
     }
-  }, [isAdmin, loading, pathname, router]);
+  }, [mounted, isAdmin, loading, currentPath, router]);
 
-  /* ── Render login page without chrome ── */
-  if (pathname === '/admin/login') return <>{children}</>;
+  if (currentPath === '/admin/login') return <>{children}</>;
 
-  /* ── Loading / auth guard ── */
-  if (loading || !isAdmin) {
+  if (!mounted || loading || !isAdmin) {
     return (
       <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
@@ -55,148 +244,225 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  /* ── Shared sidebar content ── */
-  const SidebarContent = () => (
-    <div className="flex flex-col h-full">
-      {/* Logo block */}
-      <div className="px-6 py-5 border-b border-[#2E2C28]">
-        <div className="flex items-center gap-3">
-          <div className="relative h-10 w-28 flex-shrink-0">
-            <Image src="/logo-light.png" alt="Lola Studio" fill className="object-contain object-left" priority />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[9px] font-bold tracking-[0.25em] uppercase text-[#C5A059] leading-none">
-              Admin
-            </span>
-            <span className="text-[9px] tracking-widest text-[#5A5650] uppercase leading-none mt-0.5">
-              Panel
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Role badge */}
-      <div className="mx-4 mt-4 mb-2 px-3 py-2 rounded-xl bg-[#1E1C18] border border-[#2E2C28] flex items-center justify-between">
-        <span className="text-[10px] text-[#6E6B65]">Signed in as</span>
-        <span
-          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-            role === 'owner'
-              ? 'bg-[#C5A059]/15 text-[#C5A059]'
-              : 'bg-[#3A3835]/60 text-[#8E8A80]'
-          }`}
-        >
-          {role === 'owner' ? 'Owner' : 'Staff'}
-        </span>
-      </div>
-
-      {/* Nav */}
-      <nav className="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
-        {NAV_ITEMS.map((item) => {
-          const active = pathname === item.href;
-          const Icon   = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setSidebarOpen(false)}
-              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all group ${
-                active
-                  ? 'bg-[#C5A059]/15 text-[#C5A059]'
-                  : 'text-[#9E9A93] hover:text-[#FAF7F2] hover:bg-[#26241F]'
-              }`}
-            >
-              <Icon
-                className={`w-4 h-4 flex-shrink-0 transition-colors ${
-                  active ? 'text-[#C5A059]' : 'text-[#5A5650] group-hover:text-[#8E8A80]'
-                }`}
-              />
-              <span className="text-xs leading-none">{item.name}</span>
-              {active && (
-                <ChevronRight className="w-3 h-3 ml-auto text-[#C5A059]/60" />
-              )}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Bottom actions */}
-      <div className="px-3 py-4 border-t border-[#2E2C28] space-y-1">
-        <a
-          href="/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs text-[#7A756B] hover:text-[#FAF7F2] hover:bg-[#26241F] transition-colors"
-        >
-          <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
-          <span>View Storefront</span>
-          <span className="ml-auto text-[9px] bg-[#1E1C18] border border-[#35322B] text-[#6E6B65] px-1.5 py-0.5 rounded uppercase tracking-wider">Live</span>
-        </a>
-
-        <button
-          onClick={async () => { await logout(); router.push('/admin/login'); }}
-          className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs text-[#7A756B] hover:text-red-300 hover:bg-red-950/20 transition-colors text-left"
-        >
-          <LogOut className="w-3.5 h-3.5 flex-shrink-0" />
-          <span>Sign Out</span>
-        </button>
-      </div>
-    </div>
+  const activeNavItem = NAV_ITEMS.find((item) =>
+    item.href === '/admin' ? currentPath === '/admin' : currentPath.startsWith(item.href)
   );
+  const pageTitle = activeNavItem ? activeNavItem.name : 'Operations Panel';
+
+  const handleLogout = async () => { await logout(); router.push('/admin/login'); };
+
+  const markAllRead = () => setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+  const dismissNotif = (id: string) => setNotifications((prev) => prev.filter((n) => n.id !== id));
+  const markRead = (id: string) =>
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, unread: false } : n)));
 
   return (
-    <div className="min-h-screen bg-[#F7F4EF] flex">
+    <div className="min-h-screen bg-[#FAF7F2] flex">
 
-      {/* ── Desktop Sidebar ── */}
-      <aside className="hidden lg:flex lg:flex-col w-60 bg-[#18161200] flex-shrink-0"
-             style={{ background: 'linear-gradient(180deg, #1A1814 0%, #17150F 100%)' }}>
-        <SidebarContent />
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col w-64 bg-white border-r border-[#E8E4DC] flex-shrink-0 z-20 shadow-[1px_0_4px_rgba(0,0,0,0.02)]">
+        <SidebarView currentPath={currentPath} role={role} onLogout={handleLogout} />
       </aside>
 
-      {/* ── Mobile Sidebar Overlay ── */}
+      {/* Mobile Sidebar Drawer */}
       {sidebarOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setSidebarOpen(false)}
-          />
-          <aside className="relative w-60 flex-shrink-0 flex flex-col z-10"
-                 style={{ background: 'linear-gradient(180deg, #1A1814 0%, #17150F 100%)' }}>
-            <div className="absolute top-4 right-4">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
+          <aside className="relative w-64 flex-shrink-0 flex flex-col z-10 bg-white border-r border-[#E8E4DC] shadow-xl">
+            <div className="absolute top-4 right-4 z-20">
               <button
                 onClick={() => setSidebarOpen(false)}
-                className="p-1.5 rounded-lg text-[#5A5650] hover:text-white hover:bg-[#26241F]"
+                className="p-1.5 rounded-xl text-[#7A756B] hover:text-[#22201E] hover:bg-[#F0EDE8] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <SidebarContent />
+            <SidebarView
+              currentPath={currentPath}
+              role={role}
+              onCloseMobile={() => setSidebarOpen(false)}
+              onLogout={handleLogout}
+            />
           </aside>
         </div>
       )}
 
-      {/* ── Main Content ── */}
+      {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
 
-        {/* Mobile Topbar */}
-        <header className="lg:hidden bg-white border-b border-[#E8E4DC] px-4 py-3 flex items-center justify-between shadow-sm">
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="p-2 rounded-xl text-[#5A5650] hover:text-[#22201E] hover:bg-[#F0EDE8] transition-colors"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+        {/* Top Bar */}
+        <header className="bg-white border-b border-[#E8E4DC] px-4 sm:px-8 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
 
-          <div className="relative h-8 w-24">
-            <Image src="/logo.png" alt="Lola Studio" fill className="object-contain" />
+          {/* Left */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden p-2 rounded-xl text-[#5A5650] hover:text-[#22201E] hover:bg-[#F0EDE8] transition-colors"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#22201E] tracking-tight">
+              {pageTitle}
+            </h1>
           </div>
 
-          <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full ${
-            role === 'owner'
-              ? 'bg-[#C5A059]/15 text-[#C5A059]'
-              : 'bg-[#F0EDE8] text-[#7A756B]'
-          }`}>
-            {role}
-          </span>
+          {/* Right */}
+          <div className="flex items-center gap-2.5 sm:gap-4">
+
+            {/* Revenue */}
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E6F8F0] border border-[#A7F3D0] text-[#0D9488] text-xs font-semibold">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+              LKR 39,400
+            </div>
+
+            {/* Role switcher */}
+            <div className="relative" ref={roleDropdownRef}>
+              <button
+                onClick={() => setRoleMenuOpen(!roleMenuOpen)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E8E4DC] bg-[#FAF8F5] text-[11px] font-semibold text-[#5A5650] hover:border-[#C5A059]/50 transition-all shadow-sm"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#C5A059]" />
+                ROLE: {role === 'owner' ? 'Owner' : 'Staff'}
+                <ChevronDown className="w-3 h-3 text-[#8E8A80]" />
+              </button>
+              {roleMenuOpen && (
+                <div className="absolute right-0 mt-2 w-40 bg-white rounded-2xl border border-[#E8E4DC] shadow-lg py-1.5 z-40 text-xs">
+                  {(['Owner', 'Manager', 'Order Staff'] as const).map((label) => {
+                    const val = label === 'Owner' ? 'owner' : 'staff';
+                    return (
+                      <button
+                        key={label}
+                        onClick={() => { switchRole(val); setRoleMenuOpen(false); }}
+                        className="w-full px-3.5 py-2 text-left flex items-center justify-between hover:bg-[#FAF7F2] font-medium text-[#22201E]"
+                      >
+                        {label}
+                        {role === val && label === (role === 'owner' ? 'Owner' : 'Manager') && (
+                          <Check className="w-3.5 h-3.5 text-[#C5A059]" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Notifications */}
+            <div className="relative" ref={notifRef}>
+              <button
+                onClick={() => setNotifOpen(!notifOpen)}
+                className="relative p-2 rounded-xl text-[#7A756B] hover:text-[#22201E] hover:bg-[#FAF7F2] transition-colors"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-red-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center leading-none">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-[#E8E4DC] shadow-xl z-40 overflow-hidden">
+                  {/* Notif header */}
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-[#F0EDE8] bg-[#FDFCFB]">
+                    <div className="flex items-center gap-2">
+                      <Bell className="w-3.5 h-3.5 text-[#22201E]" />
+                      <span className="font-bold text-sm text-[#22201E]">Notifications</span>
+                      {unreadCount > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">
+                          {unreadCount} new
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={markAllRead}
+                        className="text-[11px] text-[#7A756B] hover:text-[#22201E] flex items-center gap-1 transition-colors"
+                      >
+                        <Check className="w-3 h-3" /> All read
+                      </button>
+                      <button onClick={() => setNotifOpen(false)} className="text-[#8E8A80] hover:text-[#22201E]">
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Notif list */}
+                  <div className="max-h-72 overflow-y-auto divide-y divide-[#F5F2ED]">
+                    {notifications.length === 0 ? (
+                      <div className="py-10 text-center text-xs text-[#8E8A80]">No notifications</div>
+                    ) : (
+                      notifications.map((notif) => (
+                        <div
+                          key={notif.id}
+                          className={`flex items-start gap-3 px-4 py-3 hover:bg-[#FAF8F5] transition-colors ${
+                            notif.unread ? 'border-l-2 border-[#C5A059]' : 'border-l-2 border-transparent'
+                          }`}
+                        >
+                          <div className="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <ShoppingBag className="w-4 h-4 text-emerald-600" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-2">
+                              <Link
+                                href={notif.link}
+                                prefetch={true}
+                                onClick={() => { markRead(notif.id); setNotifOpen(false); }}
+                                className="font-semibold text-xs text-[#22201E] hover:text-[#C5A059] transition-colors leading-snug"
+                              >
+                                {notif.title}
+                              </Link>
+                              <div className="flex items-center gap-1 flex-shrink-0">
+                                <span className="text-[10px] text-[#8E8A80] whitespace-nowrap">{notif.time}</span>
+                                <button onClick={() => dismissNotif(notif.id)} className="text-[#C4C0B8] hover:text-[#8E8A80]">
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+                            <p className="text-xs font-semibold text-[#22201E] mt-0.5">{notif.customerName}</p>
+                            <p className="text-[11px] text-[#7A756B] mt-0.5">{notif.details}</p>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {/* Footer links */}
+                  <div className="flex border-t border-[#F0EDE8] divide-x divide-[#F0EDE8]">
+                    <Link
+                      href="/admin/orders"
+                      prefetch={true}
+                      onClick={() => setNotifOpen(false)}
+                      className="flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold text-[#5A5650] hover:text-[#22201E] hover:bg-[#FAF8F5] transition-colors"
+                    >
+                      <ShoppingBag className="w-3.5 h-3.5" /> View Orders
+                    </Link>
+                    <Link
+                      href="/admin/messages"
+                      prefetch={true}
+                      onClick={() => setNotifOpen(false)}
+                      className="flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold text-[#5A5650] hover:text-[#22201E] hover:bg-[#FAF8F5] transition-colors"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5" /> View Messages
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Admin profile */}
+            <div className="flex items-center gap-2 pl-1 sm:pl-2 border-l border-[#E8E4DC]">
+              <div className="w-8 h-8 rounded-full bg-[#7A4B22] text-white flex items-center justify-center font-bold text-xs shadow-sm">
+                LS
+              </div>
+              <div className="hidden md:flex flex-col text-left">
+                <span className="text-xs font-bold text-[#22201E] leading-none">Admin Manager</span>
+                <span className="text-[9px] font-bold text-[#8E8A80] tracking-wider uppercase leading-none mt-1">
+                  OWNER (SUPER ADMIN)
+                </span>
+              </div>
+            </div>
+
+          </div>
         </header>
 
         {/* Page content */}
