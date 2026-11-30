@@ -96,7 +96,7 @@ export default function AdminDashboardPage() {
       {/* ── Page header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C5A059] mb-1">Lola Studio</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#543c2f] mb-1">Lola Studio</p>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">Operations Dashboard</h1>
           <p className="text-xs text-[#6E6B65] mt-1">Real-time sales, fulfilment & inventory overview.</p>
         </div>
@@ -104,7 +104,7 @@ export default function AdminDashboardPage() {
         <div className="flex items-center gap-2.5 flex-wrap">
           <button
             onClick={load}
-            className="p-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#6E6B65] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-all shadow-sm"
+            className="p-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#6E6B65] hover:text-[#22201E] hover:border-[#543c2f]/40 transition-all shadow-sm"
             title="Refresh"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -113,16 +113,15 @@ export default function AdminDashboardPage() {
           <button
             onClick={handleSeed}
             disabled={seeding}
-            className="px-4 py-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#6E6B65] text-xs font-semibold flex items-center gap-1.5 hover:border-[#C5A059]/40 transition-all shadow-sm"
+            className="px-4 py-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#6E6B65] text-xs font-semibold flex items-center gap-1.5 hover:border-[#543c2f]/40 transition-all shadow-sm"
           >
-            <Database className="w-3.5 h-3.5 text-[#C5A059]" />
+            <Database className="w-3.5 h-3.5 text-[#543c2f]" />
             {seeding ? 'Seeding…' : 'Sync / Seed DB'}
           </button>
 
           <Link
             href="/admin/products?action=new"
-            className="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm text-[#14120E]"
-            style={{ background: 'linear-gradient(135deg, #C8A252, #D5B560)' }}
+            className="px-4 py-2.5 rounded-xl bg-[#543c2f] hover:bg-[#674937] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-soft"
           >
             <Plus className="w-4 h-4" />
             Add Product
@@ -152,13 +151,13 @@ export default function AdminDashboardPage() {
           value={`${orders.length}`}
           sub={`${deliveredOrders} delivered · ${processingOrders} processing`}
           icon={ShoppingBag}
-          accent="bg-[#C5A059]/10 text-[#C5A059]"
+          accent="bg-[#543c2f]/10 text-[#543c2f]"
         />
         <MetricCard
           label="Pending Review"
           value={`${pendingOrders}`}
           sub={
-            <Link href="/admin/orders?status=Pending" className="text-[#C5A059] font-semibold hover:underline flex items-center gap-1">
+            <Link href="/admin/orders?status=Pending" className="text-[#543c2f] font-semibold hover:underline flex items-center gap-1">
               Review now <ArrowRight className="w-3 h-3" />
             </Link>
           }
@@ -187,7 +186,7 @@ export default function AdminDashboardPage() {
             <h2 className="font-serif text-base font-bold text-[#22201E]">Recent Orders</h2>
             <Link
               href="/admin/orders"
-              className="text-xs font-semibold text-[#C5A059] hover:underline flex items-center gap-1"
+              className="text-xs font-semibold text-[#543c2f] hover:underline flex items-center gap-1"
             >
               View all <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -306,23 +305,22 @@ export default function AdminDashboardPage() {
                 href={href}
                 className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#FAF7F2] text-xs text-[#22201E] font-semibold transition-colors group"
               >
-                <Icon className="w-3.5 h-3.5 text-[#C5A059]" />
+                <Icon className="w-3.5 h-3.5 text-[#543c2f]" />
                 {label}
-                <ChevronRight className="w-3.5 h-3.5 ml-auto text-[#C4C0B8] group-hover:text-[#C5A059] transition-colors" />
+                <ChevronRight className="w-3.5 h-3.5 ml-auto text-[#C4C0B8] group-hover:text-[#543c2f] transition-colors" />
               </Link>
             ))}
           </div>
 
           {/* Workshop contact */}
-          <div className="rounded-2xl p-5 space-y-2 text-white"
-               style={{ background: 'linear-gradient(135deg, #22201E 0%, #2C2A25 100%)' }}>
-            <p className="text-[10px] uppercase tracking-widest text-[#C5A059] font-semibold">Workshop Hotline</p>
+          <div className="rounded-2xl p-5 space-y-2 text-white bg-[#543c2f] shadow-soft">
+            <p className="text-[10px] uppercase tracking-widest text-[#e7d8c3] font-semibold">Workshop Hotline</p>
             <p className="font-serif text-sm font-bold">Lola Studio — Negombo</p>
             <a
               href="https://wa.me/94751483613"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5A059] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#e7d8c3] hover:text-white hover:underline"
             >
               <Phone className="w-3.5 h-3.5" />
               075 148 3613 · WhatsApp

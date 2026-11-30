@@ -20,7 +20,7 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] placeholder-[#C4C0B8] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059] transition-all ${mono ? 'font-mono' : ''}`}
+        className={`w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] placeholder-[#C4C0B8] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/30 focus:border-[#543c2f] transition-all ${mono ? 'font-mono' : ''}`}
       />
     </div>
   );
@@ -31,8 +31,8 @@ function SettingsCard({ icon: Icon, title, children }: { icon: React.ElementType
   return (
     <div className="bg-white rounded-2xl border border-[#E8E4DC] shadow-[0_1px_4px_rgba(0,0,0,0.06)] overflow-hidden">
       <div className="px-6 py-4 border-b border-[#E8E4DC] flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-xl bg-[#C5A059]/10 flex items-center justify-center flex-shrink-0">
-          <Icon className="w-4 h-4 text-[#C5A059]" />
+        <div className="w-8 h-8 rounded-xl bg-[#543c2f]/10 flex items-center justify-center flex-shrink-0">
+          <Icon className="w-4 h-4 text-[#543c2f]" />
         </div>
         <h2 className="font-serif text-base font-bold text-[#22201E]">{title}</h2>
       </div>
@@ -98,7 +98,7 @@ export default function AdminSettingsPage() {
 
       {/* Header */}
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C5A059] mb-1">Configuration</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#543c2f] mb-1">Configuration</p>
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">Store &amp; Tracking Settings</h1>
         <p className="text-xs text-[#6E6B65] mt-1">
           Configure contact coordinates, delivery fees, and marketing attribution pixels.
@@ -174,8 +174,7 @@ export default function AdminSettingsPage() {
         <div className="flex justify-end">
           <button
             type="submit"
-            className="px-8 py-3 rounded-xl text-[#14120E] font-bold text-xs uppercase tracking-widest flex items-center gap-2 shadow-sm transition-all hover:shadow-md"
-            style={{ background: 'linear-gradient(135deg, #C8A252, #D5B560)' }}
+            className="px-8 py-3 rounded-xl bg-[#543c2f] hover:bg-[#674937] text-white font-bold text-xs uppercase tracking-widest flex items-center gap-2 shadow-soft transition-all"
           >
             <Save className="w-4 h-4" />
             Save All Settings
@@ -186,8 +185,8 @@ export default function AdminSettingsPage() {
       {/* Database seeder */}
       <div className="rounded-2xl border border-[#E8E4DC] p-6 space-y-3" style={{ background: 'linear-gradient(135deg, #FCFAF6, #FAF7F2)' }}>
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#22201E] flex items-center justify-center">
-            <Database className="w-4 h-4 text-[#C5A059]" />
+          <div className="w-8 h-8 rounded-xl bg-[#543c2f] flex items-center justify-center">
+            <Database className="w-4 h-4 text-white" />
           </div>
           <h3 className="font-serif text-base font-bold text-[#22201E]">Firestore Catalog Initializer</h3>
         </div>

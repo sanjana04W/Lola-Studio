@@ -37,7 +37,7 @@ export default function CategoryAndInventoryPage() {
 
       {/* Header */}
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C5A059] mb-1">Inventory</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#543c2f] mb-1">Inventory</p>
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">Category &amp; Inventory Control</h1>
         <p className="text-xs text-[#6E6B65] mt-1">Organize catalog taxonomy and prevent overselling of limited-run handmade items.</p>
       </div>
@@ -82,7 +82,7 @@ export default function CategoryAndInventoryPage() {
                     <input
                       type="number" value={newStockVal}
                       onChange={(e) => setNewStockVal(Number(e.target.value))}
-                      className="w-14 text-xs p-1.5 border border-[#E8E4DC] rounded-lg text-center font-bold focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30"
+                      className="w-14 text-xs p-1.5 border border-[#E8E4DC] rounded-lg text-center font-bold focus:outline-none focus:ring-2 focus:ring-[#543c2f]/30"
                     />
                     <button onClick={() => handleSaveStock(prod)} className="p-1.5 rounded-lg bg-emerald-600 text-white" title="Save">
                       <Check className="w-3.5 h-3.5" />
@@ -121,7 +121,7 @@ export default function CategoryAndInventoryPage() {
                 <div className="p-5 space-y-3 flex-1">
                   <p className="text-xs text-[#6E6B65] line-clamp-2 leading-relaxed">{cat.description}</p>
                   <div className="pt-2 border-t border-[#E8E4DC]">
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-[#C5A059] block mb-2">Sub-Categories</span>
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-[#543c2f] block mb-2">Sub-Categories</span>
                     <div className="flex flex-wrap gap-1.5">
                       {cat.subcategories.map((sub) => (
                         <span key={sub.id} className="px-2.5 py-1 rounded-lg bg-[#F4EDE1] border border-[#E8E4DC] text-[#22201E] text-[11px] font-medium">
@@ -148,7 +148,7 @@ export default function CategoryAndInventoryPage() {
 
         {loading ? (
           <div className="py-16 flex items-center justify-center">
-            <div className="w-6 h-6 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-[#543c2f] border-t-transparent rounded-full animate-spin" />
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -181,7 +181,7 @@ export default function CategoryAndInventoryPage() {
                           <input
                             type="number" value={newStockVal}
                             onChange={(e) => setNewStockVal(Number(e.target.value))}
-                            className="w-16 p-1.5 border border-[#E8E4DC] rounded-lg text-center text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30"
+                            className="w-16 p-1.5 border border-[#E8E4DC] rounded-lg text-center text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#543c2f]/30"
                           />
                           <button onClick={() => handleSaveStock(prod)}
                             className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">

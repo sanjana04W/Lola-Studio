@@ -28,7 +28,7 @@ const config: Config = {
           stone: '#E8E4DC',
           charcoal: '#22201E',
           muted: '#6E6B65',
-          gold: '#C5A059',
+          gold: '#543c2f',
           terracotta: '#C86D51',
           sage: '#8A9A86',
         }

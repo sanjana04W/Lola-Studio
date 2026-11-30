@@ -106,7 +106,7 @@ function OrderManagementContent() {
       {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C5A059] mb-1">Management</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#543c2f] mb-1">Management</p>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">Order Fulfilment</h1>
           <p className="text-xs text-[#6E6B65] mt-1">
             Track all COD orders from placement through to delivery and collection.
@@ -114,7 +114,7 @@ function OrderManagementContent() {
         </div>
         <button
           onClick={loadData}
-          className="p-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#6E6B65] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-all shadow-sm flex items-center gap-1.5 text-xs font-semibold self-start sm:self-auto"
+          className="p-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#6E6B65] hover:text-[#22201E] hover:border-[#543c2f]/40 transition-all shadow-sm flex items-center gap-1.5 text-xs font-semibold self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -131,12 +131,13 @@ function OrderManagementContent() {
               key={tab.value}
               onClick={() => setSelectedStatus(tab.value)}
               className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 flex-shrink-0 ${
-                active ? 'text-[#14120E] shadow-sm' : 'bg-white text-[#6E6B65] hover:bg-[#F4EDE1] border border-[#E8E4DC]'
+                active
+                  ? 'bg-[#543c2f] text-white shadow-soft'
+                  : 'bg-white text-[#6E6B65] hover:bg-[#F4EDE1] border border-[#E8E4DC]'
               }`}
-              style={active ? { background: 'linear-gradient(135deg, #C8A252, #D5B560)' } : {}}
             >
               {tab.label}
-              <span className={`px-1.5 rounded-full text-[10px] font-bold ${active ? 'bg-black/10 text-[#14120E]' : 'bg-[#F4EDE1] text-[#6E6B65]'}`}>
+              <span className={`px-1.5 rounded-full text-[10px] font-bold ${active ? 'bg-white/20 text-white' : 'bg-[#F4EDE1] text-[#6E6B65]'}`}>
                 {count}
               </span>
             </button>
@@ -152,7 +153,7 @@ function OrderManagementContent() {
             placeholder="Search by order ID, customer name, phone…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl py-2.5 pl-9 pr-3 text-[#22201E] placeholder-[#C4C0B8] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059] transition-all"
+            className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl py-2.5 pl-9 pr-3 text-[#22201E] placeholder-[#C4C0B8] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/30 focus:border-[#543c2f] transition-all"
           />
           <Search className="w-4 h-4 text-[#C4C0B8] absolute left-3 top-2.5 pointer-events-none" />
         </div>
@@ -222,7 +223,7 @@ function OrderManagementContent() {
               {/* Drawer header */}
               <div className="px-6 py-5 border-b border-[#E8E4DC] bg-[#FCFAF6] flex items-center justify-between flex-shrink-0">
                 <div>
-                  <p className="text-[10px] uppercase font-semibold tracking-widest text-[#C5A059]">Order Details</p>
+                  <p className="text-[10px] uppercase font-semibold tracking-widest text-[#543c2f]">Order Details</p>
                   <h3 className="font-mono text-lg font-bold text-[#22201E]">{activeOrder.orderNumber}</h3>
                 </div>
                 <button onClick={() => setActiveOrder(null)} className="p-2 text-[#6E6B65] hover:text-[#22201E] rounded-full hover:bg-[#F4EDE1] transition-colors">
@@ -364,7 +365,7 @@ function OrderManagementContent() {
                 <select
                   value={cancellationReason}
                   onChange={(e) => setCancellationReason(e.target.value)}
-                  className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl p-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059]"
+                  className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl p-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/30 focus:border-[#543c2f]"
                 >
                   <option>Customer requested cancellation via phone</option>
                   <option>Delivery address outside courier service zone</option>
@@ -380,7 +381,7 @@ function OrderManagementContent() {
                   placeholder="e.g. Courier tracking code #CR-9821…"
                   value={statusNote}
                   onChange={(e) => setStatusNote(e.target.value)}
-                  className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl p-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059]"
+                  className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl p-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/30 focus:border-[#543c2f]"
                 />
               </div>
             )}
@@ -391,8 +392,7 @@ function OrderManagementContent() {
                 Cancel
               </button>
               <button onClick={handleApplyStatusChange}
-                className="px-5 py-2 rounded-xl text-[#14120E] font-bold text-xs transition-all"
-                style={{ background: 'linear-gradient(135deg, #C8A252, #D5B560)' }}>
+                className="px-5 py-2 rounded-xl bg-[#543c2f] hover:bg-[#674937] text-white font-bold text-xs transition-all">
                 Confirm Update
               </button>
             </div>
@@ -407,7 +407,7 @@ export default function OrderManagementPage() {
   return (
     <Suspense fallback={
       <div className="flex items-center justify-center py-20">
-        <div className="w-6 h-6 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-[#543c2f] border-t-transparent rounded-full animate-spin" />
       </div>
     }>
       <OrderManagementContent />

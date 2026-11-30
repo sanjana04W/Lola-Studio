@@ -82,12 +82,12 @@ export default function AboutPage() {
       {/* ── 1. Hero Section ── */}
       <section className="relative py-20 lg:py-28 bg-white border-b border-[#E8E4DC] overflow-hidden">
         {/* Soft atmospheric gradient blurs (Animated Zen Drift) */}
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-[#C5A059]/20 blur-3xl pointer-events-none animate-zen-drift-slow" />
-        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-[#C5A059]/15 blur-3xl pointer-events-none animate-zen-drift-reverse" />
+        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-[#543c2f]/20 blur-3xl pointer-events-none animate-zen-drift-slow" />
+        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-[#543c2f]/15 blur-3xl pointer-events-none animate-zen-drift-reverse" />
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-5">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F7F4EE] border border-[#E8E4DC] shadow-sm text-[#7A756B] text-xs font-semibold tracking-wider uppercase">
-            <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#543c2f]" />
             <span>Artisanal Heritage · Negombo, Sri Lanka</span>
           </div>
 
@@ -101,13 +101,13 @@ export default function AboutPage() {
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-6 text-xs text-[#7A756B]">
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#C5A059]" /> 100% Handcrafted Locally
+              <CheckCircle2 className="w-4 h-4 text-[#543c2f]" /> 100% Handcrafted Locally
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#C5A059]" /> Islandwide Cash on Delivery
+              <CheckCircle2 className="w-4 h-4 text-[#543c2f]" /> Islandwide Cash on Delivery
             </span>
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#C5A059]" /> Zero Mass-Produced Plastics
+              <CheckCircle2 className="w-4 h-4 text-[#543c2f]" /> Zero Mass-Produced Plastics
             </span>
           </div>
         </div>
@@ -119,7 +119,7 @@ export default function AboutPage() {
           {/* Text Content */}
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-2">
-              <span className="text-[11px] uppercase tracking-[0.22em] text-[#C5A059] font-bold block">
+              <span className="text-[11px] uppercase tracking-[0.22em] text-[#543c2f] font-bold block">
                 Our Genesis
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#22201E] leading-tight">
@@ -141,7 +141,7 @@ export default function AboutPage() {
 
             {/* Workshop Address Callout */}
             <div className="p-4 rounded-2xl bg-white border border-[#E8E4DC] shadow-sm flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#F7F4EE] border border-[#E8E4DC] flex items-center justify-center text-[#C5A059] flex-shrink-0 mt-0.5">
+              <div className="w-9 h-9 rounded-xl bg-[#F7F4EE] border border-[#E8E4DC] flex items-center justify-center text-[#543c2f] flex-shrink-0 mt-0.5">
                 <MapPin className="w-4 h-4" />
               </div>
               <div className="text-xs space-y-0.5">
@@ -191,7 +191,7 @@ export default function AboutPage() {
       <section className="py-20 bg-white border-y border-[#E8E4DC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-14 space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.22em] text-[#C5A059] font-bold block">
+            <span className="text-[11px] uppercase tracking-[0.22em] text-[#543c2f] font-bold block">
               The Artisan Method
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#22201E]">
@@ -211,10 +211,10 @@ export default function AboutPage() {
                   className="p-6 rounded-3xl bg-[#F7F4EE] border border-[#E8E4DC] shadow-sm hover:shadow-soft transition-all space-y-3 relative group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-[#C5A059] tracking-wider">
+                    <span className="font-mono text-xs font-bold text-[#543c2f] tracking-wider">
                       STEP {item.step}
                     </span>
-                    <div className="w-9 h-9 rounded-xl bg-white border border-[#E8E4DC] flex items-center justify-center text-[#22201E] group-hover:text-[#C5A059] group-hover:border-[#C5A059]/40 transition-colors">
+                    <div className="w-9 h-9 rounded-xl bg-white border border-[#E8E4DC] flex items-center justify-center text-[#22201E] group-hover:text-[#543c2f] group-hover:border-[#543c2f]/40 transition-colors">
                       <Icon className="w-4 h-4" />
                     </div>
                   </div>
@@ -230,7 +230,7 @@ export default function AboutPage() {
       {/* ── 4. Guiding Studio Pillars ── */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14 space-y-2">
-          <span className="text-[11px] uppercase tracking-[0.22em] text-[#C5A059] font-bold block">
+          <span className="text-[11px] uppercase tracking-[0.22em] text-[#543c2f] font-bold block">
             Core Values
           </span>
           <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#22201E]">
@@ -243,7 +243,7 @@ export default function AboutPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
           <div className="p-8 rounded-3xl bg-white border border-[#E8E4DC] shadow-sm hover:shadow-soft transition-all space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/10 text-[#C5A059] flex items-center justify-center font-bold">
+            <div className="w-12 h-12 rounded-2xl bg-[#543c2f]/10 text-[#543c2f] flex items-center justify-center font-bold">
               <Heart className="w-6 h-6" />
             </div>
             <h3 className="font-serif text-lg font-bold text-[#22201E]">Spiritual Reverence</h3>
@@ -253,7 +253,7 @@ export default function AboutPage() {
           </div>
 
           <div className="p-8 rounded-3xl bg-white border border-[#E8E4DC] shadow-sm hover:shadow-soft transition-all space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/10 text-[#C5A059] flex items-center justify-center font-bold">
+            <div className="w-12 h-12 rounded-2xl bg-[#543c2f]/10 text-[#543c2f] flex items-center justify-center font-bold">
               <Leaf className="w-6 h-6" />
             </div>
             <h3 className="font-serif text-lg font-bold text-[#22201E]">Tactile Modernity</h3>
@@ -263,7 +263,7 @@ export default function AboutPage() {
           </div>
 
           <div className="p-8 rounded-3xl bg-white border border-[#E8E4DC] shadow-sm hover:shadow-soft transition-all space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#C5A059]/10 text-[#C5A059] flex items-center justify-center font-bold">
+            <div className="w-12 h-12 rounded-2xl bg-[#543c2f]/10 text-[#543c2f] flex items-center justify-center font-bold">
               <Truck className="w-6 h-6" />
             </div>
             <h3 className="font-serif text-lg font-bold text-[#22201E]">Safe Transit &amp; COD</h3>
@@ -278,7 +278,7 @@ export default function AboutPage() {
       <section className="py-20 bg-white border-y border-[#E8E4DC]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12 space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.22em] text-[#C5A059] font-bold block">
+            <span className="text-[11px] uppercase tracking-[0.22em] text-[#543c2f] font-bold block">
               Transparency
             </span>
             <h2 className="font-serif text-3xl font-bold text-[#22201E]">
@@ -304,7 +304,7 @@ export default function AboutPage() {
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl p-8 sm:p-12 lg:p-16 border border-[#E8E4DC] bg-white shadow-soft relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="space-y-3 max-w-xl text-center lg:text-left">
-            <span className="text-[11px] uppercase tracking-[0.22em] text-[#C5A059] font-bold block">
+            <span className="text-[11px] uppercase tracking-[0.22em] text-[#543c2f] font-bold block">
               Direct Workshop Support
             </span>
             <h2 className="font-serif text-3xl font-bold text-[#22201E]">

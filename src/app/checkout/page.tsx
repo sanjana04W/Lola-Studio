@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
 import { createOrder } from '@/services/storeService';
 import { SRI_LANKA_DISTRICTS } from '@/lib/initialData';
 import { trackInitiateCheckout, trackPurchase } from '@/lib/pixel';
@@ -17,6 +18,11 @@ import {
   Smartphone,
   RefreshCw,
   Lock,
+  User,
+  Mail,
+  X,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 // ── Checkout stages ───────────────────────────────────────────────────────────
@@ -25,6 +31,7 @@ type Stage = 'form' | 'otp' | 'placing';
 export default function CheckoutPage() {
   const router = useRouter();
   const { cart, subtotal, clearCart } = useCart();
+  const { customer, customerSignIn, customerSignUp, customerGoogleAuth } = useAuth();
   const otpRef = useRef<HTMLDivElement>(null);
 
   const [stage, setStage] = useState<Stage>('form');
@@ -39,6 +46,30 @@ export default function CheckoutPage() {
     notes: '',
   });
 
+  // Account creation / sign-in prompt state before completing order
+  const [accountPromptOpen, setAccountPromptOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authConfirm, setAuthConfirm] = useState('');
+  const [authShowPass, setAuthShowPass] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (customer) {
+      setFormData((prev) => ({
+        ...prev,
+        name: prev.name || customer.name || '',
+        email: prev.email || customer.email || '',
+        phone: prev.phone || customer.phone || '',
+        address: prev.address || customer.address || '',
+        city: prev.city || customer.city || '',
+        district: customer.district || prev.district,
+      }));
+    }
+  }, [customer]);
+
   const [otpCode, setOtpCode] = useState('');
   const [otpSending, setOtpSending] = useState(false);
   const [otpError, setOtpError] = useState('');
@@ -48,6 +79,7 @@ export default function CheckoutPage() {
 
   // General error
   const [errorMessage, setErrorMessage] = useState('');
+  const [orderCompleted, setOrderCompleted] = useState(false);
 
   useEffect(() => {
     if (cart.length > 0) trackInitiateCheckout(subtotal, cart.length);
@@ -59,6 +91,18 @@ export default function CheckoutPage() {
     const t = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
     return () => clearTimeout(t);
   }, [resendCooldown]);
+
+  if (orderCompleted || (stage === 'placing' && cart.length === 0)) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
+        <div className="w-10 h-10 border-2 border-[#543c2f] border-t-transparent rounded-full animate-spin mx-auto" />
+        <h2 className="font-serif text-2xl font-bold text-[#22201E]">
+          Thank You for Supporting Lola Studio
+        </h2>
+        <p className="text-xs text-[#6E6B65]">Confirming your order and loading your receipt…</p>
+      </div>
+    );
+  }
 
   if (cart.length === 0) {
     return (
@@ -102,7 +146,73 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (!customer) {
+      setAuthEmail(formData.email.trim());
+      setAuthError('');
+      setAuthMode('register');
+      setAccountPromptOpen(true);
+      return;
+    }
+
     await sendOtp();
+  };
+
+  const handlePromptAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+
+    if (!authEmail.trim()) {
+      setAuthError('Please enter your email address.');
+      return;
+    }
+
+    if (authMode === 'register') {
+      if (authPassword.length < 8) {
+        setAuthError('Password must be at least 8 characters.');
+        return;
+      }
+      if (authPassword !== authConfirm) {
+        setAuthError('Passwords do not match.');
+        return;
+      }
+      setAuthSubmitting(true);
+      const res = await customerSignUp({
+        name: formData.name.trim() || authEmail.split('@')[0],
+        email: authEmail,
+        phone: formData.phone.trim(),
+        password: authPassword,
+      });
+      setAuthSubmitting(false);
+      if (!res.success) {
+        setAuthError(res.error || 'Could not create account.');
+        return;
+      }
+    } else {
+      setAuthSubmitting(true);
+      const res = await customerSignIn(authEmail, authPassword);
+      setAuthSubmitting(false);
+      if (!res.success) {
+        setAuthError(res.error || 'Invalid email or password.');
+        return;
+      }
+    }
+
+    setFormData((prev) => ({ ...prev, email: prev.email || authEmail.trim() }));
+    setAccountPromptOpen(false);
+    await sendOtp();
+  };
+
+  const handlePromptGoogle = async () => {
+    setAuthError('');
+    setAuthSubmitting(true);
+    const res = await customerGoogleAuth();
+    setAuthSubmitting(false);
+    if (res.success) {
+      setAccountPromptOpen(false);
+      await sendOtp();
+    } else {
+      setAuthError(res.error || 'Google sign-in failed.');
+    }
   };
 
   const sendOtp = async () => {
@@ -219,10 +329,11 @@ export default function CheckoutPage() {
       });
 
       trackPurchase({ id: newOrder.id, total: grandTotal, items: orderItems });
+      setOrderCompleted(true);
       clearCart();
 
-      // Navigate to order success page
-      window.location.href = `/order-success/${newOrder.id}`;
+      // Navigate to order success page without flashing empty cart
+      router.replace(`/order-success/${newOrder.id}`);
     } catch (err: any) {
       console.error('Checkout error:', err);
       setOtpError(err.message || 'Failed to place order. Please retry.');
@@ -293,7 +404,7 @@ export default function CheckoutPage() {
               <div>
                 <label className="block text-xs font-semibold text-brand-800 mb-1">
                   Contact Phone Number *{' '}
-                  <span className="text-[#C5A059] font-normal">(OTP sent via SMS)</span>
+                  <span className="text-[#543c2f] font-normal">(OTP sent via SMS)</span>
                 </label>
                 <input
                   type="tel"
@@ -504,11 +615,11 @@ export default function CheckoutPage() {
           {(stage === 'otp' || stage === 'placing') && (
             <div
               ref={otpRef}
-              className="bg-white rounded-3xl border-2 border-[#C5A059]/40 p-6 shadow-soft space-y-4 animate-fadeIn"
+              className="bg-white rounded-3xl border-2 border-[#543c2f]/40 p-6 shadow-soft space-y-4 animate-fadeIn"
             >
               {/* Header */}
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#C5A059]/10 text-[#C5A059] flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-[#543c2f]/10 text-[#543c2f] flex items-center justify-center flex-shrink-0">
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <div>
@@ -576,7 +687,7 @@ export default function CheckoutPage() {
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                   disabled={isPlacing}
-                  className="w-full text-center text-2xl font-bold tracking-[0.5em] bg-brand-50/60 border-2 border-brand-200 focus:border-[#C5A059] rounded-xl py-3 px-4 text-brand-950 focus:outline-none transition-colors disabled:opacity-60"
+                  className="w-full text-center text-2xl font-bold tracking-[0.5em] bg-brand-50/60 border-2 border-brand-200 focus:border-[#543c2f] rounded-xl py-3 px-4 text-brand-950 focus:outline-none transition-colors disabled:opacity-60"
                 />
               </div>
 
@@ -627,6 +738,163 @@ export default function CheckoutPage() {
           </div>
         </div>
       </div>
+
+      {/* ── Account Creation Prompt Modal before completing order ── */}
+      {accountPromptOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[#FAF7F2] rounded-3xl border border-[#E8E4DC] max-w-md w-full p-6 sm:p-7 space-y-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#543c2f]">
+                  One Quick Step
+                </p>
+                <h2 className="font-serif text-2xl font-bold text-[#22201E] mt-0.5">
+                  {authMode === 'register' ? 'Create Your Account' : 'Sign In to Continue'}
+                </h2>
+                <p className="text-xs text-[#6E6B65] mt-1">
+                  {authMode === 'register'
+                    ? 'Create a Lola Studio account to track your order and complete checkout.'
+                    : 'Sign in to your existing Lola Studio account to place your order.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAccountPromptOpen(false)}
+                className="p-1.5 rounded-xl text-[#6E6B65] hover:text-[#22201E] hover:bg-[#F4EDE1] transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {authError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handlePromptGoogle}
+              disabled={authSubmitting}
+              className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F4EDE1] border border-[#E8E4DC] text-[#22201E] text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-xs"
+            >
+              <span>Continue with Google</span>
+            </button>
+
+            <div className="relative flex items-center justify-center">
+              <div className="border-t border-[#E8E4DC] w-full" />
+              <span className="bg-[#FAF7F2] px-3 text-[10px] text-[#6E6B65] uppercase tracking-wider">
+                or with email
+              </span>
+            </div>
+
+            <form onSubmit={handlePromptAuthSubmit} className="space-y-3.5 text-xs">
+              {authMode === 'register' && (
+                <div className="p-3 rounded-xl bg-[#F4EDE1]/70 border border-[#e7d8c3] flex items-center gap-2.5 text-[#22201E]">
+                  <User className="w-4 h-4 text-[#543c2f] flex-shrink-0" />
+                  <div className="min-w-0">
+                    <p className="font-semibold truncate">{formData.name}</p>
+                    <p className="text-[11px] text-[#6E6B65]">{formData.phone}</p>
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="block font-semibold text-[#22201E] mb-1">Email Address *</label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-[#6E6B65] absolute left-3 top-2.5 pointer-events-none" />
+                  <input
+                    type="email"
+                    required
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
+                    placeholder="your@email.com"
+                    className="w-full bg-white border border-[#E8E4DC] rounded-xl py-2.5 pl-9 pr-3 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/25 focus:border-[#543c2f]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#22201E] mb-1">Password *</label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-[#6E6B65] absolute left-3 top-2.5 pointer-events-none" />
+                  <input
+                    type={authShowPass ? 'text' : 'password'}
+                    required
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    placeholder={authMode === 'register' ? 'At least 8 characters' : 'Your password'}
+                    className="w-full bg-white border border-[#E8E4DC] rounded-xl py-2.5 pl-9 pr-9 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/25 focus:border-[#543c2f]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setAuthShowPass(!authShowPass)}
+                    className="absolute right-3 top-2.5 text-[#6E6B65] hover:text-[#22201E]"
+                  >
+                    {authShowPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {authMode === 'register' && (
+                <div>
+                  <label className="block font-semibold text-[#22201E] mb-1">Confirm Password *</label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-[#6E6B65] absolute left-3 top-2.5 pointer-events-none" />
+                    <input
+                      type={authShowPass ? 'text' : 'password'}
+                      required
+                      value={authConfirm}
+                      onChange={(e) => setAuthConfirm(e.target.value)}
+                      placeholder="Confirm password"
+                      className="w-full bg-white border border-[#E8E4DC] rounded-xl py-2.5 pl-9 pr-3 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/25 focus:border-[#543c2f]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={authSubmitting}
+                className="w-full py-3 rounded-xl bg-[#543c2f] hover:bg-[#674937] text-white font-bold uppercase tracking-wider shadow-soft transition-all disabled:opacity-60"
+              >
+                {authSubmitting
+                  ? 'Please wait…'
+                  : authMode === 'register'
+                  ? 'Create Account & Continue Order'
+                  : 'Sign In & Continue Order'}
+              </button>
+            </form>
+
+            <div className="text-center text-[11px] text-[#6E6B65] space-y-1">
+              {authMode === 'register' ? (
+                <p>
+                  Already have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => { setAuthMode('login'); setAuthError(''); }}
+                    className="font-semibold text-[#543c2f] hover:underline"
+                  >
+                    Sign in instead
+                  </button>
+                </p>
+              ) : (
+                <p>
+                  Don&apos;t have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => { setAuthMode('register'); setAuthError(''); }}
+                    className="font-semibold text-[#543c2f] hover:underline"
+                  >
+                    Create one
+                  </button>
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

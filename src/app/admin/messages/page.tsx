@@ -103,7 +103,7 @@ export default function MessagesPage() {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#FAF5EB] border border-[#C5A059]/40 flex items-center justify-center text-[#C5A059] shadow-sm">
+          <div className="w-10 h-10 rounded-2xl bg-[#F4EDE1] border border-[#543c2f]/40 flex items-center justify-center text-[#543c2f] shadow-sm">
             <MessageSquare className="w-5 h-5" />
           </div>
           <div>
@@ -121,7 +121,7 @@ export default function MessagesPage() {
           )}
           <button
             onClick={() => setMessages(INITIAL_MESSAGES)}
-            className="p-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#6E6B65] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-all shadow-sm"
+            className="p-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#6E6B65] hover:text-[#22201E] hover:border-[#543c2f]/40 transition-all shadow-sm"
             title="Refresh"
           >
             <RefreshCw className="w-4 h-4" />
@@ -156,8 +156,8 @@ export default function MessagesPage() {
                   onClick={() => setStatusFilter(s)}
                   className={`px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all ${
                     statusFilter === s
-                      ? 'bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/60'
-                      : 'bg-[#FAF7F2] text-[#6E6B65] border border-[#E8E4DC] hover:border-[#C5A059]/40'
+                      ? 'bg-[#F4EDE1] text-[#543c2f] border border-[#543c2f]/60'
+                      : 'bg-[#FAF7F2] text-[#6E6B65] border border-[#E8E4DC] hover:border-[#543c2f]/40'
                   }`}
                 >
                   {s}
@@ -184,7 +184,7 @@ export default function MessagesPage() {
                   onClick={() => setSelectedId(msg.id)}
                   className={`w-full text-left p-4 hover:bg-[#FAF7F2] transition-colors ${
                     selectedId === msg.id
-                      ? 'bg-[#FAF5EB] border-l-2 border-[#C5A059]'
+                      ? 'bg-[#F4EDE1] border-l-2 border-[#543c2f]'
                       : 'border-l-2 border-transparent'
                   }`}
                 >
@@ -200,7 +200,7 @@ export default function MessagesPage() {
                   </div>
                   <p
                     className={`text-[11px] font-semibold mb-1 ${
-                      msg.status === 'New' ? 'text-[#C5A059]' : 'text-[#22201E]'
+                      msg.status === 'New' ? 'text-[#543c2f]' : 'text-[#22201E]'
                     }`}
                   >
                     {msg.subject}
@@ -233,7 +233,7 @@ export default function MessagesPage() {
                   <span>From:</span>
                   <span className="font-semibold text-[#22201E]">{selected.name}</span>
                   <span>•</span>
-                  <span className="text-[#C5A059]">{selected.email}</span>
+                  <span className="text-[#543c2f]">{selected.email}</span>
                   <span>•</span>
                   <span>{selected.phone}</span>
                 </div>
@@ -263,7 +263,7 @@ export default function MessagesPage() {
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
                         selected.status === s
                           ? STATUS_STYLES[s] + ' shadow-sm'
-                          : 'bg-[#FAF7F2] text-[#6E6B65] border-[#E8E4DC] hover:border-[#C5A059]/40'
+                          : 'bg-[#FAF7F2] text-[#6E6B65] border-[#E8E4DC] hover:border-[#543c2f]/40'
                       }`}
                     >
                       {selected.status === s && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -283,7 +283,7 @@ export default function MessagesPage() {
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Add private notes about this inquiry..."
                   rows={4}
-                  className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-4 py-3 text-[#22201E] placeholder-[#C4C0B8] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059] transition-all resize-none"
+                  className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-4 py-3 text-[#22201E] placeholder-[#C4C0B8] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/30 focus:border-[#543c2f] transition-all resize-none"
                 />
                 <div className="flex justify-end mt-2">
                   <button
@@ -304,8 +304,7 @@ export default function MessagesPage() {
             <div className="px-6 py-4 border-t border-[#E8E4DC] flex items-center gap-3 flex-wrap">
               <a
                 href={`mailto:${selected.email}?subject=Re: ${encodeURIComponent(selected.subject)}`}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white transition-all shadow-sm"
-                style={{ background: 'linear-gradient(135deg, #C8A252, #D5B560)' }}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#543c2f] hover:bg-[#674937] text-white transition-all shadow-sm"
               >
                 <Mail className="w-3.5 h-3.5" />
                 Reply via Email

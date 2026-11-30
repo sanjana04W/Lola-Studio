@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { AdminRole, UserRole, canAccessRoute, getRoleLabel } from '@/lib/rbac';
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -92,12 +93,17 @@ const NAV_ITEMS: NavItem[] = [
 /* ─────────────────────── Sidebar View ──────────────────────── */
 interface SidebarViewProps {
   currentPath: string;
-  role: string;
+  role: UserRole;
   onCloseMobile?: () => void;
   onLogout: () => void;
 }
 
 function SidebarView({ currentPath, role, onCloseMobile, onLogout }: SidebarViewProps) {
+  const visibleNavItems = NAV_ITEMS.filter((item) => canAccessRoute(role, item.href));
+  const roleLabel = getRoleLabel(role);
+  const accessBadgeLabel =
+    role === 'owner' ? 'FULL OWNER ACCESS' : role === 'manager' ? 'MANAGER ACCESS' : 'ORDER STAFF ACCESS';
+
   return (
     <div className="flex flex-col h-full bg-white text-[#22201E]">
       {/* Brand Header */}
@@ -107,10 +113,10 @@ function SidebarView({ currentPath, role, onCloseMobile, onLogout }: SidebarView
             <Image src="/logo.png" alt="Lola Studio" fill className="object-contain" priority />
           </div>
           <div className="flex flex-col">
-            <span className="font-serif font-bold text-sm tracking-[0.12em] text-[#22201E] uppercase leading-tight group-hover:text-[#C5A059] transition-colors">
+            <span className="font-serif font-bold text-sm tracking-[0.12em] text-[#22201E] uppercase leading-tight group-hover:text-[#543c2f] transition-colors">
               Lola Studio
             </span>
-            <span className="text-[9px] font-bold tracking-[0.22em] text-[#C5A059] uppercase leading-none mt-1">
+            <span className="text-[9px] font-bold tracking-[0.22em] text-[#543c2f] uppercase leading-none mt-1">
               Operations Panel
             </span>
           </div>
@@ -120,14 +126,14 @@ function SidebarView({ currentPath, role, onCloseMobile, onLogout }: SidebarView
       {/* Nav Group Label */}
       <div className="px-5 pt-4 pb-2 flex items-center justify-between">
         <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-[#6E6B65]">Navigation</span>
-        <span className="text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/40">
-          {role === 'owner' ? 'Owner' : 'Staff'}
+        <span className="text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-[#F4EDE1] text-[#543c2f] border border-[#e7d8c3]">
+          {roleLabel}
         </span>
       </div>
 
       {/* Nav Items */}
       <nav className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto">
-        {NAV_ITEMS.map((item) => {
+        {visibleNavItems.map((item) => {
           const active =
             item.href === '/admin' ? currentPath === '/admin' : currentPath.startsWith(item.href);
           const Icon = item.icon;
@@ -139,20 +145,20 @@ function SidebarView({ currentPath, role, onCloseMobile, onLogout }: SidebarView
               onClick={onCloseMobile}
               className={`flex items-center gap-3 px-3.5 py-2.5 text-xs transition-all group ${
                 active
-                  ? 'bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/60 font-semibold rounded-2xl shadow-[0_1px_3px_rgba(197,160,89,0.12)]'
-                  : 'text-[#6E6B65] hover:text-[#22201E] hover:bg-[#FAF7F2] font-medium rounded-xl'
+                  ? 'bg-[#543c2f] text-white font-semibold rounded-2xl shadow-soft'
+                  : 'text-[#6E6B65] hover:text-[#2d1e17] hover:bg-[#F4EDE1]/60 font-medium rounded-xl'
               }`}
             >
               <Icon
                 className={`w-4 h-4 flex-shrink-0 ${
-                  active ? 'text-[#8B6914]' : 'text-[#6E6B65] group-hover:text-[#22201E]'
+                  active ? 'text-white' : 'text-[#6E6B65] group-hover:text-[#543c2f]'
                 }`}
               />
               <span className="leading-none">{item.name}</span>
               {item.badge && (
                 <span
                   className={`ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                    active ? 'bg-[#8B6914] text-white' : 'bg-[#C5A059] text-white'
+                    active ? 'bg-white/20 text-white' : 'bg-[#543c2f] text-white'
                   }`}
                 >
                   {item.badge}
@@ -166,14 +172,14 @@ function SidebarView({ currentPath, role, onCloseMobile, onLogout }: SidebarView
       {/* Bottom Actions */}
       <div className="p-3 border-t border-[#E8E4DC] space-y-2 bg-[#FAF7F2]">
         <div className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[#E8E4DC] bg-white text-[11px] font-semibold text-[#22201E] shadow-sm">
-          <Shield className="w-3.5 h-3.5 text-[#C5A059]" />
-          FULL OWNER ACCESS
+          <Shield className="w-3.5 h-3.5 text-[#543c2f]" />
+          {accessBadgeLabel}
         </div>
         <a
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[#E8E4DC] bg-white text-[11px] font-medium text-[#6E6B65] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-colors shadow-sm"
+          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[#E8E4DC] bg-white text-[11px] font-medium text-[#6E6B65] hover:text-[#22201E] hover:border-[#543c2f]/40 transition-colors shadow-sm"
         >
           <ExternalLink className="w-3.5 h-3.5 text-[#6E6B65]" />
           Visit Online Store
@@ -237,7 +243,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return (
       <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-[#543c2f] border-t-transparent rounded-full animate-spin" />
           <p className="text-xs text-[#6E6B65] uppercase tracking-widest font-medium">Verifying access…</p>
         </div>
       </div>
@@ -310,7 +316,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="flex items-center gap-2.5 sm:gap-4">
 
             {/* Revenue */}
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#C5A059]/10 border border-[#C5A059]/30 text-[#8B6914] text-xs font-semibold">
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#543c2f]/10 border border-[#543c2f]/30 text-[#543c2f] text-xs font-semibold">
               <ArrowUpRight className="w-3.5 h-3.5" />
               LKR 39,400
             </div>
@@ -319,26 +325,32 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <div className="relative" ref={roleDropdownRef}>
               <button
                 onClick={() => setRoleMenuOpen(!roleMenuOpen)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E8E4DC] bg-[#FAF7F2] text-[11px] font-semibold text-[#22201E] hover:border-[#C5A059]/50 transition-all shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E8E4DC] bg-[#FAF7F2] text-[11px] font-semibold text-[#22201E] hover:border-[#543c2f]/50 transition-all shadow-sm"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#C5A059]" />
-                ROLE: {role === 'owner' ? 'Owner' : 'Staff'}
+                <ShieldCheck className="w-3.5 h-3.5 text-[#543c2f]" />
+                ROLE: {getRoleLabel(role)}
                 <ChevronDown className="w-3 h-3 text-[#6E6B65]" />
               </button>
               {roleMenuOpen && (
-                <div className="absolute right-0 mt-2 w-40 bg-white rounded-2xl border border-[#E8E4DC] shadow-lg py-1.5 z-40 text-xs">
-                  {(['Owner', 'Manager', 'Order Staff'] as const).map((label) => {
-                    const val = label === 'Owner' ? 'owner' : 'staff';
+                <div className="absolute right-0 mt-2 w-44 bg-white rounded-2xl border border-[#E8E4DC] shadow-lg py-1.5 z-40 text-xs">
+                  {(
+                    [
+                      { label: 'Owner', val: 'owner' as AdminRole },
+                      { label: 'Manager', val: 'manager' as AdminRole },
+                      { label: 'Order Staff', val: 'staff' as AdminRole },
+                    ]
+                  ).map(({ label, val }) => {
+                    const activeRole = role === val;
                     return (
                       <button
-                        key={label}
+                        key={val}
                         onClick={() => { switchRole(val); setRoleMenuOpen(false); }}
-                        className="w-full px-3.5 py-2 text-left flex items-center justify-between hover:bg-[#FAF7F2] font-medium text-[#22201E]"
+                        className={`w-full px-3.5 py-2 text-left flex items-center justify-between hover:bg-[#FAF7F2] font-medium transition-colors ${
+                          activeRole ? 'bg-[#F4EDE1]/60 text-[#543c2f] font-semibold' : 'text-[#22201E]'
+                        }`}
                       >
                         {label}
-                        {role === val && label === (role === 'owner' ? 'Owner' : 'Manager') && (
-                          <Check className="w-3.5 h-3.5 text-[#C5A059]" />
-                        )}
+                        {activeRole && <Check className="w-3.5 h-3.5 text-[#543c2f]" />}
                       </button>
                     );
                   })}
@@ -395,11 +407,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         <div
                           key={notif.id}
                           className={`flex items-start gap-3 px-4 py-3 hover:bg-[#FAF7F2] transition-colors ${
-                            notif.unread ? 'border-l-2 border-[#C5A059]' : 'border-l-2 border-transparent'
+                            notif.unread ? 'border-l-2 border-[#543c2f]' : 'border-l-2 border-transparent'
                           }`}
                         >
-                          <div className="w-9 h-9 rounded-full bg-[#C5A059]/15 flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <ShoppingBag className="w-4 h-4 text-[#8B6914]" />
+                          <div className="w-9 h-9 rounded-full bg-[#543c2f]/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <ShoppingBag className="w-4 h-4 text-[#543c2f]" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between gap-2">
@@ -407,13 +419,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                 href={notif.link}
                                 prefetch={true}
                                 onClick={() => { markRead(notif.id); setNotifOpen(false); }}
-                                className="font-semibold text-xs text-[#22201E] hover:text-[#C5A059] transition-colors leading-snug"
+                                className="font-semibold text-xs text-[#22201E] hover:text-[#543c2f] transition-colors leading-snug"
                               >
                                 {notif.title}
                               </Link>
                               <div className="flex items-center gap-1 flex-shrink-0">
                                 <span className="text-[10px] text-[#6E6B65] whitespace-nowrap">{notif.time}</span>
-                                <button onClick={() => dismissNotif(notif.id)} className="text-[#C5A059]/40 hover:text-[#6E6B65]">
+                                <button onClick={() => dismissNotif(notif.id)} className="text-[#543c2f]/40 hover:text-[#6E6B65]">
                                   <X className="w-3 h-3" />
                                 </button>
                               </div>
@@ -455,9 +467,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 LS
               </div>
               <div className="hidden md:flex flex-col text-left">
-                <span className="text-xs font-bold text-[#22201E] leading-none">Admin Manager</span>
+                <span className="text-xs font-bold text-[#22201E] leading-none">Lola Studio</span>
                 <span className="text-[9px] font-bold text-[#6E6B65] tracking-wider uppercase leading-none mt-1">
-                  OWNER (SUPER ADMIN)
+                  {role === 'owner' ? 'OWNER (ALL ACCESS)' : role === 'manager' ? 'MANAGER' : 'ORDER STAFF'}
                 </span>
               </div>
             </div>
@@ -467,7 +479,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Page content */}
         <main className="flex-1 p-5 sm:p-7 lg:p-8 overflow-y-auto">
-          {children}
+          {canAccessRoute(role, currentPath) ? (
+            children
+          ) : (
+            <div className="max-w-lg mx-auto mt-16 bg-white rounded-2xl border border-[#E8E4DC] p-8 text-center shadow-sm space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#F4EDE1] border border-[#e7d8c3] text-[#543c2f] flex items-center justify-center mx-auto">
+                <Shield className="w-6 h-6" />
+              </div>
+              <h2 className="font-serif text-xl font-bold text-[#22201E]">Access Restricted</h2>
+              <p className="text-xs text-[#6E6B65] leading-relaxed">
+                The <span className="font-semibold text-[#543c2f]">{getRoleLabel(role)}</span> role does not have permission to view this page. Contact the Owner or switch roles to access all pages.
+              </p>
+              <div className="pt-2 flex items-center justify-center gap-3">
+                <Link
+                  href="/admin"
+                  className="px-5 py-2.5 rounded-xl bg-[#543c2f] hover:bg-[#674937] text-white text-xs font-bold transition-colors"
+                >
+                  Back to Dashboard
+                </Link>
+              </div>
+            </div>
+          )}
         </main>
       </div>
     </div>

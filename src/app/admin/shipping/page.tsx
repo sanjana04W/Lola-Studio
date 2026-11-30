@@ -22,7 +22,7 @@ export default function DeliveryShippingPage() {
     <div className="space-y-8 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-2xl bg-[#FAF5EB] border border-[#C5A059]/40 flex items-center justify-center text-[#C5A059] shadow-sm">
+        <div className="w-10 h-10 rounded-2xl bg-[#F4EDE1] border border-[#543c2f]/40 flex items-center justify-center text-[#543c2f] shadow-sm">
           <Truck className="w-5 h-5" />
         </div>
         <div>
@@ -58,7 +58,7 @@ export default function DeliveryShippingPage() {
                 type="number"
                 value={rates.colomboFee}
                 onChange={(e) => setRates({ ...rates, colomboFee: Number(e.target.value) })}
-                className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30"
+                className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/30"
               />
             </div>
 
@@ -70,7 +70,7 @@ export default function DeliveryShippingPage() {
                 type="number"
                 value={rates.outstationFee}
                 onChange={(e) => setRates({ ...rates, outstationFee: Number(e.target.value) })}
-                className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30"
+                className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/30"
               />
             </div>
 
@@ -82,14 +82,13 @@ export default function DeliveryShippingPage() {
                 type="number"
                 value={rates.freeThreshold}
                 onChange={(e) => setRates({ ...rates, freeThreshold: Number(e.target.value) })}
-                className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30"
+                className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/30"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm text-[#14120E]"
-              style={{ background: 'linear-gradient(135deg, #C8A252, #D5B560)' }}
+              className="w-full py-2.5 rounded-xl text-xs font-bold transition-all shadow-soft bg-[#543c2f] hover:bg-[#674937] text-white"
             >
               Save Shipping Rates
             </button>

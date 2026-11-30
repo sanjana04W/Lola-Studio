@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { ShoppingBag, Search, Menu, X, Phone, Sparkles, MapPin } from 'lucide-react';
+import { usePathname, useSearchParams, useRouter } from 'next/navigation';
+import { ShoppingBag, Search, Menu, X, Phone, Sparkles, MapPin, User, ChevronDown, LogOut } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
 
 // Navigation links config
 const NAV_LINKS = [
@@ -57,18 +58,19 @@ function DesktopNavLinks() {
   const currentCategory = searchParams ? searchParams.get('category') : null;
 
   return (
-    <div className="hidden lg:flex items-center space-x-1 text-xs font-semibold uppercase tracking-wider text-brand-800">
+    <div className="hidden lg:flex items-center space-x-0.5 xl:space-x-1 text-[11px] xl:text-xs font-semibold uppercase tracking-wider text-brand-800 whitespace-nowrap">
       {NAV_LINKS.map(({ label, href }) => {
         const active = isLinkActive(href, pathname, currentCategory);
         return (
           <Link
             key={href}
             href={href}
+            prefetch={true}
             className={[
-              'px-3.5 py-1.5 rounded-full transition-all duration-200',
+              'px-2.5 xl:px-3.5 py-1.5 rounded-full transition-all duration-200 whitespace-nowrap',
               active
-                ? 'bg-[#C5A059]/15 text-[#8B6914] ring-1 ring-[#C5A059]/40 shadow-xs'
-                : 'hover:text-brand-950 hover:bg-[#C5A059]/8',
+                ? 'bg-[#543c2f]/10 text-[#543c2f] ring-1 ring-[#543c2f]/30 shadow-xs'
+                : 'hover:text-brand-950 hover:bg-[#543c2f]/8',
             ].join(' ')}
           >
             {label}
@@ -96,7 +98,7 @@ function MobileNavLinks({ onClose }: { onClose: () => void }) {
             className={[
               'flex items-center px-3.5 py-2 text-xs font-semibold uppercase tracking-wider rounded-full transition-all',
               active
-                ? 'bg-[#C5A059]/15 text-[#8B6914] ring-1 ring-[#C5A059]/40'
+                ? 'bg-[#543c2f]/10 text-[#543c2f] ring-1 ring-[#543c2f]/30'
                 : 'text-brand-900 hover:bg-brand-50',
             ].join(' ')}
           >
@@ -113,14 +115,30 @@ function MobileNavLinks({ onClose }: { onClose: () => void }) {
 }
 
 export default function Navbar() {
+  const router = useRouter();
   const { totalItems, setIsCartOpen } = useCart();
+  const { customer, customerLogout } = useAuth();
+  const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const accountRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+    function handleOutside(e: MouseEvent) {
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      window.location.href = `/shop?search=${encodeURIComponent(searchQuery.trim())}`;
+      router.push(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
 
@@ -128,10 +146,10 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 w-full bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E8E4DC] shadow-[0_2px_15px_-3px_rgba(45,30,23,0.04)] transition-all">
       {/* Top Notification Announcement Bar */}
       <div className="bg-[#22201E] text-[#F7F4EE] text-[11px] py-2 px-4 text-center font-medium tracking-wide flex items-center justify-center gap-2">
-        <Sparkles className="w-3.5 h-3.5 text-[#C5A059] animate-pulse" />
+        <Sparkles className="w-3.5 h-3.5 text-[#e7d8c3] animate-pulse" />
         <span>Islandwide Cash on Delivery (COD) Available | Handcrafted in Negombo, Sri Lanka</span>
         <span className="hidden sm:inline-block text-[#6E6B65]">•</span>
-        <span className="hidden sm:inline-flex items-center gap-1 text-[#C5A059]">
+        <span className="hidden sm:inline-flex items-center gap-1 text-[#e7d8c3]">
           <Phone className="w-3 h-3" /> 075 148 3613
         </span>
       </div>
@@ -168,9 +186,9 @@ export default function Navbar() {
           {/* Desktop Nav Links (wrapped in Suspense for useSearchParams) */}
           <Suspense
             fallback={
-              <div className="hidden lg:flex items-center space-x-1 text-xs font-semibold uppercase tracking-wider text-brand-800">
+              <div className="hidden lg:flex items-center space-x-0.5 xl:space-x-1 text-[11px] xl:text-xs font-semibold uppercase tracking-wider text-brand-800 whitespace-nowrap">
                 {NAV_LINKS.map(({ label, href }) => (
-                  <Link key={href} href={href} className="px-3.5 py-1.5 rounded-full hover:bg-[#C5A059]/8">
+                  <Link key={href} href={href} className="px-2.5 xl:px-3.5 py-1.5 rounded-full hover:bg-[#543c2f]/8 whitespace-nowrap">
                     {label}
                   </Link>
                 ))}
@@ -180,8 +198,8 @@ export default function Navbar() {
             <DesktopNavLinks />
           </Suspense>
 
-          {/* Right Action Controls: Search + Cart */}
-          <div className="flex items-center space-x-3.5">
+          {/* Right Action Controls: Search + Account + Cart */}
+          <div className="flex items-center space-x-2.5 flex-shrink-0">
             {/* Search Input Box */}
             <form onSubmit={handleSearch} className="hidden md:flex relative items-center">
               <input
@@ -189,10 +207,72 @@ export default function Navbar() {
                 placeholder="Search statues, holders..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-48 lg:w-56 text-xs bg-white/90 border border-brand-200/90 rounded-full py-2 pl-9 pr-4 text-brand-950 placeholder-brand-400 focus:outline-none focus:ring-1.5 focus:ring-brand-700 focus:bg-white shadow-[0_1px_3px_rgba(0,0,0,0.03)] transition-all"
+                className="w-36 lg:w-40 xl:w-48 text-xs bg-white/90 border border-brand-200/90 rounded-full py-2 pl-8 pr-3 text-brand-950 placeholder-brand-400 focus:outline-none focus:ring-1.5 focus:ring-brand-700 focus:bg-white shadow-[0_1px_3px_rgba(0,0,0,0.03)] transition-all"
               />
               <Search className="w-3.5 h-3.5 text-brand-400 absolute left-3 pointer-events-none" />
             </form>
+
+            {/* Customer Account Pill / Sign In */}
+            {mounted && (
+              <div className="relative" ref={accountRef}>
+                {customer ? (
+                  <>
+                    <button
+                      onClick={() => setAccountMenuOpen(!accountMenuOpen)}
+                      className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#F4EDE1] border border-[#e7d8c3] text-xs font-semibold text-[#543c2f] hover:border-[#543c2f]/40 transition-all"
+                    >
+                      <span className="w-6 h-6 rounded-full bg-[#543c2f] text-white flex items-center justify-center text-[11px] font-bold">
+                        {(customer.name || 'L').trim()[0]?.toUpperCase()}
+                      </span>
+                      <span className="hidden sm:inline max-w-[90px] truncate">
+                        {customer.name.split(' ')[0]}
+                      </span>
+                      <ChevronDown className="w-3 h-3" />
+                    </button>
+
+                    {accountMenuOpen && (
+                      <div className="absolute right-0 mt-2 w-44 bg-white rounded-2xl border border-[#E8E4DC] shadow-lg py-1.5 z-50 text-xs">
+                        <Link
+                          href="/profile"
+                          onClick={() => setAccountMenuOpen(false)}
+                          className="flex items-center gap-2 px-3.5 py-2 text-[#22201E] hover:bg-[#FAF7F2] font-medium"
+                        >
+                          <User className="w-3.5 h-3.5 text-[#543c2f]" />
+                          My Profile
+                        </Link>
+                        <Link
+                          href="/profile?tab=orders"
+                          onClick={() => setAccountMenuOpen(false)}
+                          className="flex items-center gap-2 px-3.5 py-2 text-[#22201E] hover:bg-[#FAF7F2] font-medium"
+                        >
+                          <ShoppingBag className="w-3.5 h-3.5 text-[#543c2f]" />
+                          Order History
+                        </Link>
+                        <div className="border-t border-[#E8E4DC] my-1" />
+                        <button
+                          onClick={() => {
+                            setAccountMenuOpen(false);
+                            customerLogout();
+                          }}
+                          className="w-full flex items-center gap-2 px-3.5 py-2 text-red-600 hover:bg-red-50 font-medium text-left"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          Logout
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <Link
+                    href="/login"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#E8E4DC] bg-white hover:bg-[#F4EDE1]/60 text-xs font-semibold text-[#543c2f] transition-colors"
+                  >
+                    <User className="w-3.5 h-3.5" />
+                    <span>Sign In</span>
+                  </Link>
+                )}
+              </div>
+            )}
 
             {/* Shopping Bag Button */}
             <button

@@ -53,7 +53,7 @@ export default function AuditLogsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#FAF5EB] border border-[#C5A059]/40 flex items-center justify-center text-[#C5A059] shadow-sm">
+          <div className="w-10 h-10 rounded-2xl bg-[#F4EDE1] border border-[#543c2f]/40 flex items-center justify-center text-[#543c2f] shadow-sm">
             <Clock className="w-5 h-5" />
           </div>
           <div>
@@ -79,7 +79,7 @@ export default function AuditLogsPage() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="font-serif font-bold text-xs text-[#22201E]">{log.action}</span>
-                  <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/30">
+                  <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-[#F4EDE1] text-[#543c2f] border border-[#543c2f]/30">
                     {log.type}
                   </span>
                 </div>

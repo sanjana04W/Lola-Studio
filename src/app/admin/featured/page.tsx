@@ -33,7 +33,7 @@ export default function FeaturedProductsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#FAF5EB] border border-[#C5A059]/40 flex items-center justify-center text-[#C5A059] shadow-sm">
+          <div className="w-10 h-10 rounded-2xl bg-[#F4EDE1] border border-[#543c2f]/40 flex items-center justify-center text-[#543c2f] shadow-sm">
             <Star className="w-5 h-5 fill-current" />
           </div>
           <div>
@@ -46,7 +46,7 @@ export default function FeaturedProductsPage() {
           </div>
         </div>
 
-        <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/40">
+        <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F4EDE1] text-[#543c2f] border border-[#543c2f]/40">
           {featuredItems.length} Featured
         </span>
       </div>
@@ -58,8 +58,8 @@ export default function FeaturedProductsPage() {
             key={product.id}
             className={`bg-white rounded-2xl border transition-all p-4 space-y-3 ${
               product.isFeatured
-                ? 'border-[#C5A059] ring-1 ring-[#C5A059]/30 shadow-md'
-                : 'border-[#E8E4DC] shadow-sm hover:border-[#C5A059]/40'
+                ? 'border-[#543c2f] ring-1 ring-[#543c2f]/30 shadow-md'
+                : 'border-[#E8E4DC] shadow-sm hover:border-[#543c2f]/40'
             }`}
           >
             <div className="relative h-48 w-full rounded-xl overflow-hidden bg-[#FAF7F2]">
@@ -73,8 +73,8 @@ export default function FeaturedProductsPage() {
                 onClick={() => toggleFeatured(product)}
                 className={`absolute top-3 right-3 p-2 rounded-full shadow-md transition-all ${
                   product.isFeatured
-                    ? 'bg-[#C5A059] text-white hover:bg-[#B38F48]'
-                    : 'bg-white/90 text-[#6E6B65] hover:text-[#C5A059]'
+                    ? 'bg-[#543c2f] text-white hover:bg-[#674937]'
+                    : 'bg-white/90 text-[#6E6B65] hover:text-[#543c2f]'
                 }`}
                 title={product.isFeatured ? 'Remove from Featured' : 'Add to Featured'}
               >
@@ -83,7 +83,7 @@ export default function FeaturedProductsPage() {
             </div>
 
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#C5A059]">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#543c2f]">
                 {product.categoryName}
               </span>
               <h3 className="font-serif font-bold text-sm text-[#22201E] line-clamp-1 mt-0.5">
@@ -98,13 +98,13 @@ export default function FeaturedProductsPage() {
               onClick={() => toggleFeatured(product)}
               className={`w-full py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
                 product.isFeatured
-                  ? 'bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/50'
+                  ? 'bg-[#F4EDE1] text-[#543c2f] border border-[#543c2f]/50'
                   : 'bg-[#FAF7F2] text-[#22201E] hover:bg-[#F4EDE1]'
               }`}
             >
               {product.isFeatured ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#8B6914]" />
+                  <Check className="w-3.5 h-3.5 text-[#543c2f]" />
                   <span>Featured on Homepage</span>
                 </>
               ) : (

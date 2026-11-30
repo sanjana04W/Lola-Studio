@@ -65,7 +65,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
             ) : null}
 
             {product.isFeatured && !isOutOfStock && (
-              <span className="bg-zen-gold/90 backdrop-blur-sm text-brand-950 text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full">
+              <span className="bg-[#543c2f]/90 backdrop-blur-sm text-white text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full">
                 Featured
               </span>
             )}

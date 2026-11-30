@@ -41,7 +41,7 @@ export default function PromotionsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#FAF5EB] border border-[#C5A059]/40 flex items-center justify-center text-[#C5A059] shadow-sm">
+          <div className="w-10 h-10 rounded-2xl bg-[#F4EDE1] border border-[#543c2f]/40 flex items-center justify-center text-[#543c2f] shadow-sm">
             <Tag className="w-5 h-5" />
           </div>
           <div>
@@ -56,8 +56,7 @@ export default function PromotionsPage() {
 
         <button
           onClick={() => alert('New promotional code creation opened.')}
-          className="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm text-[#14120E]"
-          style={{ background: 'linear-gradient(135deg, #C8A252, #D5B560)' }}
+          className="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-soft bg-[#543c2f] hover:bg-[#674937] text-white"
         >
           <Plus className="w-4 h-4" />
           <span>New Promotion</span>
@@ -69,10 +68,10 @@ export default function PromotionsPage() {
         {promos.map((promo) => (
           <div
             key={promo.id}
-            className="bg-white rounded-2xl border border-[#E8E4DC] p-5 shadow-sm space-y-4 hover:border-[#C5A059]/50 transition-all"
+            className="bg-white rounded-2xl border border-[#E8E4DC] p-5 shadow-sm space-y-4 hover:border-[#543c2f]/50 transition-all"
           >
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/40 tracking-wider">
+              <span className="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-[#F4EDE1] text-[#543c2f] border border-[#543c2f]/40 tracking-wider">
                 {promo.code}
               </span>
               <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
@@ -91,7 +90,7 @@ export default function PromotionsPage() {
 
             <div className="pt-2 border-t border-[#E8E4DC] flex items-center justify-between text-[11px] text-[#6E6B65]">
               <span>Valid Islandwide</span>
-              <span className="text-[#C5A059] font-semibold">Active Campaign</span>
+              <span className="text-[#543c2f] font-semibold">Active Campaign</span>
             </div>
           </div>
         ))}

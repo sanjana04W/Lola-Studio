@@ -8,7 +8,7 @@ import Image from 'next/image';
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, demoLogin } = useAuth();
 
   const [email, setEmail] = useState('admin@lolastudio.lk');
   const [password, setPassword] = useState('admin123456');
@@ -32,15 +32,15 @@ export default function AdminLoginPage() {
 
     if (isMatch) {
       setLoading(true);
-      localStorage.setItem('lola_demo_admin_role', 'owner');
-      window.location.href = '/admin';
+      demoLogin('owner');
+      router.push('/admin');
       return;
     }
 
     setLoading(true);
     const res = await login(email, password);
     if (res.success) {
-      window.location.href = '/admin';
+      router.push('/admin');
     } else {
       setError(res.error || 'Invalid administrator email or password.');
       setLoading(false);
@@ -76,8 +76,8 @@ export default function AdminLoginPage() {
             {/* Title block */}
             <div className="text-center space-y-1">
               <div className="flex items-center justify-center gap-1.5 mb-1">
-                <Lock className="w-3.5 h-3.5 text-[#C5A059]" />
-                <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#C5A059]">
+                <Lock className="w-3.5 h-3.5 text-[#543c2f]" />
+                <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#543c2f]">
                   Admin Panel
                 </span>
               </div>
@@ -108,7 +108,7 @@ export default function AdminLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@lolastudio.lk"
-                  className="w-full px-4 py-3 rounded-xl bg-[#EBF3FB] border border-[#D8E6F5] text-[#22201E] text-sm placeholder-[#9FB5CD] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40 focus:bg-white transition-all font-sans"
+                  className="w-full px-4 py-3 rounded-xl bg-[#EBF3FB] border border-[#D8E6F5] text-[#22201E] text-sm placeholder-[#9FB5CD] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/40 focus:bg-white transition-all font-sans"
                 />
               </div>
 
@@ -124,7 +124,7 @@ export default function AdminLoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••"
-                    className="w-full px-4 py-3 pr-11 rounded-xl bg-[#EBF3FB] border border-[#D8E6F5] text-[#22201E] text-sm placeholder-[#9FB5CD] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/40 focus:bg-white transition-all font-sans"
+                    className="w-full px-4 py-3 pr-11 rounded-xl bg-[#EBF3FB] border border-[#D8E6F5] text-[#22201E] text-sm placeholder-[#9FB5CD] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/40 focus:bg-white transition-all font-sans"
                   />
                   <button
                     type="button"
@@ -143,10 +143,7 @@ export default function AdminLoginPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 rounded-full font-bold text-sm text-[#1A1814] flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.98] disabled:opacity-70 hover:brightness-105"
-                  style={{
-                    backgroundColor: '#C8A252',
-                  }}
+                  className="w-full py-3.5 rounded-full font-bold text-sm text-white bg-[#543c2f] hover:bg-[#674937] flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.98] disabled:opacity-70"
                 >
                   <LogIn className="w-4 h-4" />
                   <span>{loading ? 'Signing in...' : 'Sign In'}</span>

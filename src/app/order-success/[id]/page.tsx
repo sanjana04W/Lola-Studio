@@ -32,7 +32,7 @@ export default function OrderSuccessPage() {
         particleCount: 80,
         spread: 60,
         origin: { y: 0.6 },
-        colors: ['#B48A60', '#C5A059', '#7F5940', '#FAF7F2'],
+        colors: ['#B48A60', '#543c2f', '#7F5940', '#FAF7F2'],
       });
     } catch (e) {
       // ignore

@@ -42,7 +42,7 @@ export default function ZenBackgroundAnimation() {
       opacity: Math.random() * 0.5 + 0.15,
       pulseSpeed: Math.random() * 0.02 + 0.008,
       pulseOffset: Math.random() * Math.PI * 2,
-      color: Math.random() > 0.4 ? '197, 160, 89' : '214, 191, 160', // #C5A059 or #D6BFA0
+      color: Math.random() > 0.4 ? '84, 60, 47' : '214, 191, 160', // #543c2f or #D6BFA0
     }));
 
     let step = 0;
@@ -106,7 +106,7 @@ export default function ZenBackgroundAnimation() {
       >
         {/* Top-Right Golden Bloom */}
         <div
-          className="absolute -top-24 -right-24 w-[36rem] h-[36rem] rounded-full bg-[#C5A059]/[0.08] blur-[100px] animate-zen-drift-slow"
+          className="absolute -top-24 -right-24 w-[36rem] h-[36rem] rounded-full bg-[#543c2f]/[0.08] blur-[100px] animate-zen-drift-slow"
           style={{ willChange: 'transform' }}
         />
 

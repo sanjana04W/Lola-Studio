@@ -57,7 +57,7 @@ export default function TestimonialsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#FAF5EB] border border-[#C5A059]/40 flex items-center justify-center text-[#C5A059] shadow-sm">
+          <div className="w-10 h-10 rounded-2xl bg-[#F4EDE1] border border-[#543c2f]/40 flex items-center justify-center text-[#543c2f] shadow-sm">
             <Quote className="w-5 h-5" />
           </div>
           <div>
@@ -70,7 +70,7 @@ export default function TestimonialsPage() {
           </div>
         </div>
 
-        <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/40">
+        <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F4EDE1] text-[#543c2f] border border-[#543c2f]/40">
           {reviews.length} Verified Reviews
         </span>
       </div>
@@ -80,11 +80,11 @@ export default function TestimonialsPage() {
         {reviews.map((rev) => (
           <div
             key={rev.id}
-            className="bg-white rounded-2xl border border-[#E8E4DC] p-5 shadow-sm space-y-4 hover:border-[#C5A059]/50 transition-all flex flex-col justify-between"
+            className="bg-white rounded-2xl border border-[#E8E4DC] p-5 shadow-sm space-y-4 hover:border-[#543c2f]/50 transition-all flex flex-col justify-between"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1 text-[#C5A059]">
+                <div className="flex items-center gap-1 text-[#543c2f]">
                   {Array.from({ length: Math.max(0, Math.min(5, rev.rating || 5)) }).map((_, i) => (
                     <Star key={i} className="w-3.5 h-3.5 fill-current" />
                   ))}
@@ -103,7 +103,7 @@ export default function TestimonialsPage() {
                   <p className="font-serif font-bold text-xs text-[#22201E]">{rev.author}</p>
                   <p className="text-[10px] text-[#6E6B65]">{rev.location}</p>
                 </div>
-                <span className="text-[10px] font-semibold text-[#C5A059] max-w-[120px] truncate text-right">
+                <span className="text-[10px] font-semibold text-[#543c2f] max-w-[120px] truncate text-right">
                   {rev.product}
                 </span>
               </div>

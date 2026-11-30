@@ -7,7 +7,7 @@ export default function HeroBanner() {
   return (
     <section className="relative overflow-hidden bg-[#F7F4EE] pt-8 pb-16 lg:pt-16 lg:pb-24 border-b border-brand-100">
       {/* Background Subtle Gradient Accents (Animated Zen Drift) */}
-      <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-[#C5A059]/15 blur-3xl pointer-events-none animate-zen-drift-slow" />
+      <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-[#543c2f]/15 blur-3xl pointer-events-none animate-zen-drift-slow" />
       <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-brand-300/35 blur-3xl pointer-events-none animate-zen-drift-reverse" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

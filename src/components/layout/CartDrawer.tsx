@@ -132,6 +132,7 @@ export default function CartDrawer() {
               <div className="grid grid-cols-2 gap-3">
                 <Link
                   href="/cart"
+                  prefetch={true}
                   onClick={() => setIsCartOpen(false)}
                   className="w-full py-3 px-4 rounded-xl border border-brand-300 text-center text-xs font-bold uppercase tracking-wider text-brand-900 hover:bg-white transition-colors"
                 >
@@ -139,6 +140,7 @@ export default function CartDrawer() {
                 </Link>
                 <Link
                   href="/checkout"
+                  prefetch={true}
                   onClick={() => setIsCartOpen(false)}
                   className="w-full py-3 px-4 rounded-xl bg-brand-800 text-center text-xs font-bold uppercase tracking-wider text-white hover:bg-brand-900 transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >
