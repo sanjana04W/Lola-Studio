@@ -9,7 +9,6 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@next/swc-win32-x64-msvc": "^14.2.20",
     "@types/nodemailer": "^8.0.2",
     "canvas-confetti": "^1.9.3",
     "clsx": "^2.1.1",
