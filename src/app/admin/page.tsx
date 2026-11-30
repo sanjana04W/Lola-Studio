@@ -45,13 +45,13 @@ function MetricCard({
   return (
     <div className="bg-white rounded-2xl border border-[#E8E4DC] p-5 shadow-[0_1px_4px_rgba(0,0,0,0.06)] space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-[#9E9A93]">{label}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-[#6E6B65]">{label}</p>
         <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${accent}`}>
           <Icon className="w-4 h-4" />
         </div>
       </div>
       <p className="font-serif text-2xl font-bold text-[#22201E] leading-none">{value}</p>
-      {sub && <div className="text-[11px] text-[#8E8A80]">{sub}</div>}
+      {sub && <div className="text-[11px] text-[#6E6B65]">{sub}</div>}
     </div>
   );
 }
@@ -98,13 +98,13 @@ export default function AdminDashboardPage() {
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C5A059] mb-1">Lola Studio</p>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">Operations Dashboard</h1>
-          <p className="text-xs text-[#8E8A80] mt-1">Real-time sales, fulfilment & inventory overview.</p>
+          <p className="text-xs text-[#6E6B65] mt-1">Real-time sales, fulfilment & inventory overview.</p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
           <button
             onClick={load}
-            className="p-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#7A756B] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-all shadow-sm"
+            className="p-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#6E6B65] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-all shadow-sm"
             title="Refresh"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -113,7 +113,7 @@ export default function AdminDashboardPage() {
           <button
             onClick={handleSeed}
             disabled={seeding}
-            className="px-4 py-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#7A756B] text-xs font-semibold flex items-center gap-1.5 hover:border-[#C5A059]/40 transition-all shadow-sm"
+            className="px-4 py-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#6E6B65] text-xs font-semibold flex items-center gap-1.5 hover:border-[#C5A059]/40 transition-all shadow-sm"
           >
             <Database className="w-3.5 h-3.5 text-[#C5A059]" />
             {seeding ? 'Seeding…' : 'Sync / Seed DB'}
@@ -183,7 +183,7 @@ export default function AdminDashboardPage() {
 
         {/* Recent Orders */}
         <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E8E4DC] shadow-[0_1px_4px_rgba(0,0,0,0.06)] overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#F0EDE8] flex items-center justify-between">
+          <div className="px-6 py-4 border-b border-[#E8E4DC] flex items-center justify-between">
             <h2 className="font-serif text-base font-bold text-[#22201E]">Recent Orders</h2>
             <Link
               href="/admin/orders"
@@ -196,13 +196,13 @@ export default function AdminDashboardPage() {
           {orders.length === 0 ? (
             <div className="py-16 text-center">
               <ShoppingBag className="w-8 h-8 text-[#D8D4CC] mx-auto mb-3" />
-              <p className="text-xs text-[#A09890]">No orders yet. Place a test order from the storefront!</p>
+              <p className="text-xs text-[#6E6B65]">No orders yet. Place a test order from the storefront!</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-[#FDFCFB] border-b border-[#F0EDE8] text-[#A09890] uppercase text-[10px] tracking-widest">
+                  <tr className="bg-[#FCFAF6] border-b border-[#E8E4DC] text-[#6E6B65] uppercase text-[10px] tracking-widest">
                     <th className="py-3 px-4 font-semibold">Order</th>
                     <th className="py-3 px-4 font-semibold">Customer</th>
                     <th className="py-3 px-4 font-semibold">District</th>
@@ -211,17 +211,17 @@ export default function AdminDashboardPage() {
                     <th className="py-3 px-4 font-semibold text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F5F2ED]">
+                <tbody className="divide-y divide-[#E8E4DC]">
                   {orders.slice(0, 7).map((order) => (
-                    <tr key={order.id} className="hover:bg-[#FDFCFB] transition-colors">
+                    <tr key={order.id} className="hover:bg-[#FCFAF6] transition-colors">
                       <td className="py-3 px-4 font-mono font-semibold text-[#22201E] text-[11px]">
                         {order.orderNumber}
                       </td>
                       <td className="py-3 px-4">
                         <p className="font-semibold text-[#22201E]">{order.customer?.name || 'Customer'}</p>
-                        <p className="text-[#A09890] text-[10px]">{order.customer?.phone || '—'}</p>
+                        <p className="text-[#6E6B65] text-[10px]">{order.customer?.phone || '—'}</p>
                       </td>
-                      <td className="py-3 px-4 text-[#7A756B]">{order.customer?.district || 'Islandwide'}</td>
+                      <td className="py-3 px-4 text-[#6E6B65]">{order.customer?.district || 'Islandwide'}</td>
                       <td className="py-3 px-4 font-bold text-[#22201E]">
                         LKR {(order.total || 0).toLocaleString()}
                       </td>
@@ -231,7 +231,7 @@ export default function AdminDashboardPage() {
                       <td className="py-3 px-4 text-right">
                         <Link
                           href={`/admin/orders?search=${order.orderNumber}`}
-                          className="px-3 py-1.5 rounded-lg bg-[#F5F2ED] hover:bg-[#EDE9E2] text-[#4A4640] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
+                          className="px-3 py-1.5 rounded-lg bg-[#F4EDE1] hover:bg-[#E8E4DC] text-[#22201E] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
                         >
                           Manage <ChevronRight className="w-3 h-3" />
                         </Link>
@@ -249,7 +249,7 @@ export default function AdminDashboardPage() {
 
           {/* Low Stock Monitor */}
           <div className="bg-white rounded-2xl border border-[#E8E4DC] shadow-[0_1px_4px_rgba(0,0,0,0.06)] overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#F0EDE8] flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-[#E8E4DC] flex items-center justify-between">
               <h2 className="font-serif text-sm font-bold text-[#22201E]">Stock Alerts</h2>
               <span className="text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">
                 {lowStock.length + outStock.length} items
@@ -260,7 +260,7 @@ export default function AdminDashboardPage() {
               {lowStock.length === 0 && outStock.length === 0 ? (
                 <div className="py-6 text-center">
                   <CheckCircle2 className="w-7 h-7 text-emerald-400 mx-auto mb-2" />
-                  <p className="text-xs text-[#A09890]">All inventory healthy (4+ units).</p>
+                  <p className="text-xs text-[#6E6B65]">All inventory healthy (4+ units).</p>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -304,7 +304,7 @@ export default function AdminDashboardPage() {
               <Link
                 key={href}
                 href={href}
-                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#F5F2ED] text-xs text-[#4A4640] font-semibold transition-colors group"
+                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#FAF7F2] text-xs text-[#22201E] font-semibold transition-colors group"
               >
                 <Icon className="w-3.5 h-3.5 text-[#C5A059]" />
                 {label}

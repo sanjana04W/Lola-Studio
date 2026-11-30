@@ -39,7 +39,7 @@ export default function CategoryAndInventoryPage() {
       <div>
         <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C5A059] mb-1">Inventory</p>
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">Category &amp; Inventory Control</h1>
-        <p className="text-xs text-[#8E8A80] mt-1">Organize catalog taxonomy and prevent overselling of limited-run handmade items.</p>
+        <p className="text-xs text-[#6E6B65] mt-1">Organize catalog taxonomy and prevent overselling of limited-run handmade items.</p>
       </div>
 
       {/* Low-Stock Warning Panel */}
@@ -66,12 +66,12 @@ export default function CategoryAndInventoryPage() {
             {lowStockItems.map((prod) => (
               <div key={prod.id} className="p-3.5 rounded-xl bg-white border border-amber-200 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-3">
-                  <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#F5F2ED] flex-shrink-0">
+                  <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#F4EDE1] flex-shrink-0">
                     <Image src={prod.images[0] || '/logo.png'} alt={prod.name} fill className="object-cover" />
                   </div>
                   <div>
                     <p className="font-bold text-[#22201E] truncate max-w-[130px]">{prod.name}</p>
-                    <p className="font-mono text-[10px] text-[#A09890]">{prod.sku}</p>
+                    <p className="font-mono text-[10px] text-[#6E6B65]">{prod.sku}</p>
                     <p className={`text-[10px] font-bold uppercase ${prod.stockQuantity <= 0 ? 'text-red-600' : 'text-amber-700'}`}>
                       {prod.stockQuantity <= 0 ? 'Out of stock' : `${prod.stockQuantity} units left`}
                     </p>
@@ -91,7 +91,7 @@ export default function CategoryAndInventoryPage() {
                 ) : (
                   <button
                     onClick={() => { setEditingStockId(prod.id); setNewStockVal(prod.stockQuantity); }}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#F5F2ED] hover:bg-[#EDE9E2] text-[#4A4640] text-[11px] font-bold transition-colors"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#F4EDE1] hover:bg-[#E8E4DC] text-[#22201E] text-[11px] font-bold transition-colors"
                   >
                     Adjust
                   </button>
@@ -110,7 +110,7 @@ export default function CategoryAndInventoryPage() {
             const count = products.filter((p) => p.categoryId === cat.id).length;
             return (
               <div key={cat.id} className="bg-white rounded-2xl border border-[#E8E4DC] overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.06)] flex flex-col">
-                <div className="relative aspect-[16/9] w-full bg-[#F0EDE8]">
+                <div className="relative aspect-[16/9] w-full bg-[#F4EDE1]">
                   <Image src={cat.image} alt={cat.name} fill className="object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                   <div className="absolute bottom-3 left-4 text-white">
@@ -119,12 +119,12 @@ export default function CategoryAndInventoryPage() {
                   </div>
                 </div>
                 <div className="p-5 space-y-3 flex-1">
-                  <p className="text-xs text-[#7A756B] line-clamp-2 leading-relaxed">{cat.description}</p>
-                  <div className="pt-2 border-t border-[#F0EDE8]">
+                  <p className="text-xs text-[#6E6B65] line-clamp-2 leading-relaxed">{cat.description}</p>
+                  <div className="pt-2 border-t border-[#E8E4DC]">
                     <span className="text-[10px] uppercase font-bold tracking-wider text-[#C5A059] block mb-2">Sub-Categories</span>
                     <div className="flex flex-wrap gap-1.5">
                       {cat.subcategories.map((sub) => (
-                        <span key={sub.id} className="px-2.5 py-1 rounded-lg bg-[#F5F2ED] border border-[#E8E4DC] text-[#4A4640] text-[11px] font-medium">
+                        <span key={sub.id} className="px-2.5 py-1 rounded-lg bg-[#F4EDE1] border border-[#E8E4DC] text-[#22201E] text-[11px] font-medium">
                           {sub.name}
                         </span>
                       ))}
@@ -139,11 +139,11 @@ export default function CategoryAndInventoryPage() {
 
       {/* Stock adjuster table */}
       <div className="bg-white rounded-2xl border border-[#E8E4DC] shadow-[0_1px_4px_rgba(0,0,0,0.06)] overflow-hidden">
-        <div className="px-6 py-4 border-b border-[#F0EDE8] flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-[#E8E4DC] flex items-center justify-between">
           <h2 className="font-serif text-base font-bold text-[#22201E]">
-            Live Stock Adjuster <span className="text-xs font-normal text-[#A09890] ml-1">({products.length} products)</span>
+            Live Stock Adjuster <span className="text-xs font-normal text-[#6E6B65] ml-1">({products.length} products)</span>
           </h2>
-          <span className="text-xs text-[#A09890]">Saved directly to Firebase</span>
+          <span className="text-xs text-[#6E6B65]">Saved directly to Firebase</span>
         </div>
 
         {loading ? (
@@ -154,7 +154,7 @@ export default function CategoryAndInventoryPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="bg-[#FDFCFB] border-b border-[#F0EDE8] text-[#A09890] uppercase text-[10px] tracking-widest">
+                <tr className="bg-[#FCFAF6] border-b border-[#E8E4DC] text-[#6E6B65] uppercase text-[10px] tracking-widest">
                   <th className="py-3 px-4 font-semibold">Product</th>
                   <th className="py-3 px-4 font-semibold">SKU</th>
                   <th className="py-3 px-4 font-semibold">Category</th>
@@ -162,12 +162,12 @@ export default function CategoryAndInventoryPage() {
                   <th className="py-3 px-4 font-semibold text-right">Quick Update</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F5F2ED]">
+              <tbody className="divide-y divide-[#E8E4DC]">
                 {products.map((prod) => (
-                  <tr key={prod.id} className="hover:bg-[#FDFCFB] transition-colors">
+                  <tr key={prod.id} className="hover:bg-[#FCFAF6] transition-colors">
                     <td className="py-3 px-4 font-semibold text-[#22201E]">{prod.name}</td>
-                    <td className="py-3 px-4 font-mono text-[#7A756B]">{prod.sku}</td>
-                    <td className="py-3 px-4 text-[#7A756B]">{prod.categoryName}</td>
+                    <td className="py-3 px-4 font-mono text-[#6E6B65]">{prod.sku}</td>
+                    <td className="py-3 px-4 text-[#6E6B65]">{prod.categoryName}</td>
                     <td className="py-3 px-4">
                       <span className={`font-bold ${
                         prod.stockQuantity <= 0 ? 'text-red-600' : prod.stockQuantity <= 3 ? 'text-amber-700' : 'text-[#22201E]'
@@ -191,7 +191,7 @@ export default function CategoryAndInventoryPage() {
                       ) : (
                         <button
                           onClick={() => { setEditingStockId(prod.id); setNewStockVal(prod.stockQuantity); }}
-                          className="px-2.5 py-1.5 rounded-lg bg-[#F5F2ED] hover:bg-[#EDE9E2] text-[#4A4640] text-xs font-semibold transition-colors"
+                          className="px-2.5 py-1.5 rounded-lg bg-[#F4EDE1] hover:bg-[#E8E4DC] text-[#22201E] text-xs font-semibold transition-colors"
                         >
                           Edit Stock
                         </button>

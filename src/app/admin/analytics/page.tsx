@@ -28,7 +28,7 @@ function MetricCard({ label, value, sub, icon: Icon }: MetricCardProps) {
   return (
     <div className="bg-white rounded-2xl border border-[#E8E4DC] p-5 shadow-[0_1px_4px_rgba(0,0,0,0.03)] space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-[#8E8A80]">
+        <span className="text-[10px] font-bold uppercase tracking-widest text-[#6E6B65]">
           {label}
         </span>
         <div className="w-8 h-8 rounded-xl bg-[#FAF5EB] flex items-center justify-center text-[#C5A059]">
@@ -38,7 +38,7 @@ function MetricCard({ label, value, sub, icon: Icon }: MetricCardProps) {
       <div className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E] tracking-tight">
         {value}
       </div>
-      <p className="text-[11px] text-[#7A756B]">{sub}</p>
+      <p className="text-[11px] text-[#6E6B65]">{sub}</p>
     </div>
   );
 }
@@ -92,7 +92,7 @@ export default function AnalyticsPage() {
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">
             Analytics
           </h1>
-          <p className="text-xs text-[#7A756B] mt-0.5">
+          <p className="text-xs text-[#6E6B65] mt-0.5">
             Sales and performance overview for Lola Studio.
           </p>
         </div>
@@ -133,18 +133,18 @@ export default function AnalyticsPage() {
             <h2 className="font-serif text-lg font-bold text-[#22201E]">
               Orders — Last 7 Days
             </h2>
-            <p className="text-xs text-[#8E8A80] mt-0.5">
+            <p className="text-xs text-[#6E6B65] mt-0.5">
               Daily order count for the past week
             </p>
           </div>
-          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#FAF7F2] text-[#5A5650] border border-[#E8E4DC]">
+          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#FAF7F2] text-[#22201E] border border-[#E8E4DC]">
             7 orders
           </span>
         </div>
 
         {/* Bar Visualization */}
         <div className="pt-8 pb-4">
-          <div className="h-48 grid grid-cols-7 gap-3 sm:gap-6 items-end border-b border-[#F0EDE8] pb-2">
+          <div className="h-48 grid grid-cols-7 gap-3 sm:gap-6 items-end border-b border-[#E8E4DC] pb-2">
             {weeklyData.map((item) => (
               <div key={item.day} className="flex flex-col items-center h-full justify-end group">
                 {/* Bar */}
@@ -166,8 +166,8 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-7 gap-3 sm:gap-6 pt-3 text-center">
             {weeklyData.map((item) => (
               <div key={item.day} className="space-y-1">
-                <p className="text-xs font-semibold text-[#5A5650]">{item.day}</p>
-                <p className="text-[11px] font-medium text-[#8E8A80] truncate">{item.amount}</p>
+                <p className="text-xs font-semibold text-[#22201E]">{item.day}</p>
+                <p className="text-[11px] font-medium text-[#6E6B65] truncate">{item.amount}</p>
               </div>
             ))}
           </div>
@@ -179,7 +179,7 @@ export default function AnalyticsPage() {
 
         {/* Top Performing Handcrafted Categories */}
         <div className="bg-white rounded-2xl border border-[#E8E4DC] p-6 shadow-[0_1px_4px_rgba(0,0,0,0.03)] space-y-4">
-          <div className="flex items-center justify-between border-b border-[#F0EDE8] pb-3">
+          <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-3">
             <h3 className="font-serif text-base font-bold text-[#22201E]">
               Top Categories by Interest
             </h3>
@@ -203,7 +203,7 @@ export default function AnalyticsPage() {
                 <span>22%</span>
               </div>
               <div className="w-full h-2 rounded-full bg-[#FAF7F2] overflow-hidden">
-                <div className="h-full bg-[#7A4B22] rounded-full" style={{ width: '22%' }} />
+                <div className="h-full bg-[#2d1e17] rounded-full" style={{ width: '22%' }} />
               </div>
             </div>
             <div>
@@ -212,7 +212,7 @@ export default function AnalyticsPage() {
                 <span>10%</span>
               </div>
               <div className="w-full h-2 rounded-full bg-[#FAF7F2] overflow-hidden">
-                <div className="h-full bg-[#8E8A80] rounded-full" style={{ width: '10%' }} />
+                <div className="h-full bg-[#6E6B65] rounded-full" style={{ width: '10%' }} />
               </div>
             </div>
           </div>
@@ -220,7 +220,7 @@ export default function AnalyticsPage() {
 
         {/* Negombo Workshop Fulfilment & Delivery */}
         <div className="bg-white rounded-2xl border border-[#E8E4DC] p-6 shadow-[0_1px_4px_rgba(0,0,0,0.03)] space-y-4">
-          <div className="flex items-center justify-between border-b border-[#F0EDE8] pb-3">
+          <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-3">
             <h3 className="font-serif text-base font-bold text-[#22201E]">
               Fulfilment &amp; Logistics
             </h3>
@@ -228,26 +228,26 @@ export default function AnalyticsPage() {
               Islandwide Active
             </span>
           </div>
-          <div className="space-y-3 text-xs text-[#5A5650]">
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF8F5]">
+          <div className="space-y-3 text-xs text-[#22201E]">
+            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF7F2]">
               <MapPin className="w-4 h-4 text-[#C5A059] flex-shrink-0" />
               <div>
                 <p className="font-semibold text-[#22201E]">Workshop Base</p>
-                <p className="text-[11px] text-[#7A756B]">Handcrafted in Negombo, Sri Lanka</p>
+                <p className="text-[11px] text-[#6E6B65]">Handcrafted in Negombo, Sri Lanka</p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF8F5]">
+            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF7F2]">
               <Clock className="w-4 h-4 text-[#C5A059] flex-shrink-0" />
               <div>
                 <p className="font-semibold text-[#22201E]">Average Fulfilment Time</p>
-                <p className="text-[11px] text-[#7A756B]">24–48 hours to courier handover</p>
+                <p className="text-[11px] text-[#6E6B65]">24–48 hours to courier handover</p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF8F5]">
+            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF7F2]">
               <Package className="w-4 h-4 text-[#C5A059] flex-shrink-0" />
               <div>
                 <p className="font-semibold text-[#22201E]">Payment Mode</p>
-                <p className="text-[11px] text-[#7A756B]">100% Cash on Delivery (COD)</p>
+                <p className="text-[11px] text-[#6E6B65]">100% Cash on Delivery (COD)</p>
               </div>
             </div>
           </div>

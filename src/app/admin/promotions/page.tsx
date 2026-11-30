@@ -48,7 +48,7 @@ export default function PromotionsPage() {
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">
               Promotions &amp; Offers
             </h1>
-            <p className="text-xs text-[#7A756B] mt-0.5">
+            <p className="text-xs text-[#6E6B65] mt-0.5">
               Manage coupons, islandwide COD discounts, and seasonal studio campaigns.
             </p>
           </div>
@@ -86,10 +86,10 @@ export default function PromotionsPage() {
 
             <div>
               <p className="font-serif text-xl font-bold text-[#22201E]">{promo.discount}</p>
-              <p className="text-xs text-[#7A756B] mt-1 leading-relaxed">{promo.description}</p>
+              <p className="text-xs text-[#6E6B65] mt-1 leading-relaxed">{promo.description}</p>
             </div>
 
-            <div className="pt-2 border-t border-[#F0EDE8] flex items-center justify-between text-[11px] text-[#8E8A80]">
+            <div className="pt-2 border-t border-[#E8E4DC] flex items-center justify-between text-[11px] text-[#6E6B65]">
               <span>Valid Islandwide</span>
               <span className="text-[#C5A059] font-semibold">Active Campaign</span>
             </div>

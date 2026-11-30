@@ -84,7 +84,7 @@ export default function AdminLoginPage() {
               <h1 className="text-[28px] font-serif font-bold text-[#22201E] leading-tight">
                 Sign In
               </h1>
-              <p className="text-xs text-[#7A756B]">Authorised personnel only</p>
+              <p className="text-xs text-[#6E6B65]">Authorised personnel only</p>
             </div>
 
             {/* Error alert */}
@@ -157,7 +157,7 @@ export default function AdminLoginPage() {
 
           {/* Footer */}
           <div className="px-8 py-4 bg-white border-t border-[#F5F2EC] text-center">
-            <p className="text-[11px] text-[#8E8A80]">
+            <p className="text-[11px] text-[#6E6B65]">
               © {new Date().getFullYear()} Lola Studio. All rights reserved.
             </p>
           </div>

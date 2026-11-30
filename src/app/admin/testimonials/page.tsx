@@ -64,7 +64,7 @@ export default function TestimonialsPage() {
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">
               Customer Testimonials
             </h1>
-            <p className="text-xs text-[#7A756B] mt-0.5">
+            <p className="text-xs text-[#6E6B65] mt-0.5">
               Verified patron reviews on Lola Studio&apos;s statues, incense burners, and packaging.
             </p>
           </div>
@@ -89,19 +89,19 @@ export default function TestimonialsPage() {
                     <Star key={i} className="w-3.5 h-3.5 fill-current" />
                   ))}
                 </div>
-                <span className="text-[10px] text-[#8E8A80]">{rev.date}</span>
+                <span className="text-[10px] text-[#6E6B65]">{rev.date}</span>
               </div>
 
-              <p className="text-xs text-[#5A5650] italic leading-relaxed">
+              <p className="text-xs text-[#22201E] italic leading-relaxed">
                 &ldquo;{rev.text}&rdquo;
               </p>
             </div>
 
-            <div className="pt-3 border-t border-[#F0EDE8] space-y-2">
+            <div className="pt-3 border-t border-[#E8E4DC] space-y-2">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-serif font-bold text-xs text-[#22201E]">{rev.author}</p>
-                  <p className="text-[10px] text-[#8E8A80]">{rev.location}</p>
+                  <p className="text-[10px] text-[#6E6B65]">{rev.location}</p>
                 </div>
                 <span className="text-[10px] font-semibold text-[#C5A059] max-w-[120px] truncate text-right">
                   {rev.product}

@@ -108,13 +108,13 @@ function OrderManagementContent() {
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C5A059] mb-1">Management</p>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">Order Fulfilment</h1>
-          <p className="text-xs text-[#8E8A80] mt-1">
+          <p className="text-xs text-[#6E6B65] mt-1">
             Track all COD orders from placement through to delivery and collection.
           </p>
         </div>
         <button
           onClick={loadData}
-          className="p-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#7A756B] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-all shadow-sm flex items-center gap-1.5 text-xs font-semibold self-start sm:self-auto"
+          className="p-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#6E6B65] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-all shadow-sm flex items-center gap-1.5 text-xs font-semibold self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -131,12 +131,12 @@ function OrderManagementContent() {
               key={tab.value}
               onClick={() => setSelectedStatus(tab.value)}
               className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 flex-shrink-0 ${
-                active ? 'text-[#14120E] shadow-sm' : 'bg-white text-[#7A756B] hover:bg-[#F5F2ED] border border-[#E8E4DC]'
+                active ? 'text-[#14120E] shadow-sm' : 'bg-white text-[#6E6B65] hover:bg-[#F4EDE1] border border-[#E8E4DC]'
               }`}
               style={active ? { background: 'linear-gradient(135deg, #C8A252, #D5B560)' } : {}}
             >
               {tab.label}
-              <span className={`px-1.5 rounded-full text-[10px] font-bold ${active ? 'bg-black/10 text-[#14120E]' : 'bg-[#F0EDE8] text-[#7A756B]'}`}>
+              <span className={`px-1.5 rounded-full text-[10px] font-bold ${active ? 'bg-black/10 text-[#14120E]' : 'bg-[#F4EDE1] text-[#6E6B65]'}`}>
                 {count}
               </span>
             </button>
@@ -152,11 +152,11 @@ function OrderManagementContent() {
             placeholder="Search by order ID, customer name, phone…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full text-xs bg-[#FDFCFB] border border-[#E8E4DC] rounded-xl py-2.5 pl-9 pr-3 text-[#22201E] placeholder-[#C4C0B8] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059] transition-all"
+            className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl py-2.5 pl-9 pr-3 text-[#22201E] placeholder-[#C4C0B8] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059] transition-all"
           />
           <Search className="w-4 h-4 text-[#C4C0B8] absolute left-3 top-2.5 pointer-events-none" />
         </div>
-        <span className="text-xs text-[#A09890] hidden sm:inline">{filteredOrders.length} orders</span>
+        <span className="text-xs text-[#6E6B65] hidden sm:inline">{filteredOrders.length} orders</span>
       </div>
 
       {/* Orders table */}
@@ -164,13 +164,13 @@ function OrderManagementContent() {
         {filteredOrders.length === 0 ? (
           <div className="py-16 text-center">
             <ShoppingBag className="w-8 h-8 text-[#D8D4CC] mx-auto mb-3" />
-            <p className="text-xs text-[#A09890]">No orders found for &quot;{selectedStatus}&quot;.</p>
+            <p className="text-xs text-[#6E6B65]">No orders found for &quot;{selectedStatus}&quot;.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="bg-[#FDFCFB] border-b border-[#F0EDE8] text-[#A09890] uppercase text-[10px] tracking-widest">
+                <tr className="bg-[#FCFAF6] border-b border-[#E8E4DC] text-[#6E6B65] uppercase text-[10px] tracking-widest">
                   <th className="py-3 px-4 font-semibold">Order ID</th>
                   <th className="py-3 px-4 font-semibold">Date</th>
                   <th className="py-3 px-4 font-semibold">Customer</th>
@@ -181,25 +181,25 @@ function OrderManagementContent() {
                   <th className="py-3 px-4 font-semibold text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F5F2ED]">
+              <tbody className="divide-y divide-[#E8E4DC]">
                 {filteredOrders.map((order) => (
-                  <tr key={order.id} onClick={() => setActiveOrder(order)} className="hover:bg-[#FDFCFB] transition-colors cursor-pointer">
+                  <tr key={order.id} onClick={() => setActiveOrder(order)} className="hover:bg-[#FCFAF6] transition-colors cursor-pointer">
                     <td className="py-3 px-4 font-mono font-bold text-[#22201E] text-[11px]">{order.orderNumber}</td>
-                    <td className="py-3 px-4 text-[#7A756B]">
+                    <td className="py-3 px-4 text-[#6E6B65]">
                       {new Date(order.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                     </td>
                     <td className="py-3 px-4">
                       <p className="font-semibold text-[#22201E]">{order.customer.name}</p>
-                      <p className="text-[10px] text-[#A09890]">{order.customer.phone}</p>
+                      <p className="text-[10px] text-[#6E6B65]">{order.customer.phone}</p>
                     </td>
-                    <td className="py-3 px-4 text-[#7A756B]">{order.customer.district}</td>
-                    <td className="py-3 px-4 font-medium text-[#4A4640]">{order.items.reduce((a, i) => a + i.quantity, 0)} items</td>
+                    <td className="py-3 px-4 text-[#6E6B65]">{order.customer.district}</td>
+                    <td className="py-3 px-4 font-medium text-[#22201E]">{order.items.reduce((a, i) => a + i.quantity, 0)} items</td>
                     <td className="py-3 px-4 font-bold text-[#22201E]">LKR {order.total.toLocaleString()}</td>
                     <td className="py-3 px-4"><StatusBadge status={order.status} /></td>
                     <td className="py-3 px-4 text-right">
                       <button
                         onClick={(e) => { e.stopPropagation(); setActiveOrder(order); }}
-                        className="px-3 py-1.5 rounded-lg bg-[#F5F2ED] hover:bg-[#EDE9E2] text-[#4A4640] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-[#F4EDE1] hover:bg-[#E8E4DC] text-[#22201E] text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
                       >
                         Details <ChevronRight className="w-3 h-3" />
                       </button>
@@ -220,26 +220,26 @@ function OrderManagementContent() {
             <div className="w-screen max-w-lg bg-white shadow-2xl flex flex-col">
 
               {/* Drawer header */}
-              <div className="px-6 py-5 border-b border-[#F0EDE8] bg-[#FDFCFB] flex items-center justify-between flex-shrink-0">
+              <div className="px-6 py-5 border-b border-[#E8E4DC] bg-[#FCFAF6] flex items-center justify-between flex-shrink-0">
                 <div>
                   <p className="text-[10px] uppercase font-semibold tracking-widest text-[#C5A059]">Order Details</p>
                   <h3 className="font-mono text-lg font-bold text-[#22201E]">{activeOrder.orderNumber}</h3>
                 </div>
-                <button onClick={() => setActiveOrder(null)} className="p-2 text-[#A09890] hover:text-[#22201E] rounded-full hover:bg-[#F0EDE8] transition-colors">
+                <button onClick={() => setActiveOrder(null)} className="p-2 text-[#6E6B65] hover:text-[#22201E] rounded-full hover:bg-[#F4EDE1] transition-colors">
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               {/* Drawer body */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs text-[#4A4640]">
+              <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs text-[#22201E]">
 
                 {/* Status actions */}
-                <div className="p-4 rounded-2xl bg-[#FDFCFB] border border-[#E8E4DC] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#FCFAF6] border border-[#E8E4DC] space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="font-semibold text-[#22201E]">Current Status:</span>
                     <StatusBadge status={activeOrder.status} />
                   </div>
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#F0EDE8]">
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E8E4DC]">
                     {activeOrder.status === 'Pending' && (
                       <button onClick={() => handleOpenStatusModal('Processing')}
                         className="py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors">
@@ -269,7 +269,7 @@ function OrderManagementContent() {
 
                 {/* Customer info */}
                 <div className="p-4 rounded-2xl bg-white border border-[#E8E4DC] space-y-2">
-                  <div className="flex justify-between items-start pb-2 border-b border-[#F0EDE8]">
+                  <div className="flex justify-between items-start pb-2 border-b border-[#E8E4DC]">
                     <h4 className="font-serif text-sm font-bold text-[#22201E]">Customer &amp; Delivery</h4>
                     <a
                       href={`https://wa.me/94${activeOrder.customer.phone.replace(/^0/, '').replace(/\s/g, '')}?text=${encodeURIComponent(`Hello ${activeOrder.customer.name}, this is Lola Studio regarding your order ${activeOrder.orderNumber}.`)}`}
@@ -280,12 +280,12 @@ function OrderManagementContent() {
                     </a>
                   </div>
                   <p className="font-semibold text-[#22201E] text-sm">{activeOrder.customer.name}</p>
-                  <p className="text-[#7A756B] flex items-center gap-1">
+                  <p className="text-[#6E6B65] flex items-center gap-1">
                     <Phone className="w-3.5 h-3.5" />
                     <a href={`tel:${activeOrder.customer.phone}`} className="hover:underline">{activeOrder.customer.phone}</a>
                   </p>
-                  <p className="text-[#7A756B]">{activeOrder.customer.email}</p>
-                  <p className="text-[#4A4640] pt-1">{activeOrder.customer.address}, {activeOrder.customer.city}, {activeOrder.customer.district} District</p>
+                  <p className="text-[#6E6B65]">{activeOrder.customer.email}</p>
+                  <p className="text-[#22201E] pt-1">{activeOrder.customer.address}, {activeOrder.customer.city}, {activeOrder.customer.district} District</p>
                   {activeOrder.customer.notes && (
                     <p className="text-amber-800 bg-amber-50 p-2 rounded-lg mt-2 text-[11px]">
                       <strong>Note:</strong> {activeOrder.customer.notes}
@@ -296,16 +296,16 @@ function OrderManagementContent() {
                 {/* Items */}
                 <div className="space-y-2">
                   <h4 className="font-serif text-sm font-bold text-[#22201E]">Items ({activeOrder.items.length})</h4>
-                  <div className="divide-y divide-[#F0EDE8] border-y border-[#F0EDE8]">
+                  <div className="divide-y divide-[#E8E4DC] border-y border-[#E8E4DC]">
                     {activeOrder.items.map((item, i) => (
                       <div key={i} className="py-3 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5">
-                          <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#F5F2ED] flex-shrink-0">
+                          <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#F4EDE1] flex-shrink-0">
                             <Image src={item.image} alt={item.name} fill className="object-cover" />
                           </div>
                           <div>
                             <p className="font-semibold text-[#22201E]">{item.name}</p>
-                            <p className="text-[10px] text-[#A09890]">Qty {item.quantity} × LKR {item.price.toLocaleString()}</p>
+                            <p className="text-[10px] text-[#6E6B65]">Qty {item.quantity} × LKR {item.price.toLocaleString()}</p>
                           </div>
                         </div>
                         <span className="font-bold text-[#22201E]">LKR {(item.price * item.quantity).toLocaleString()}</span>
@@ -313,14 +313,14 @@ function OrderManagementContent() {
                     ))}
                   </div>
                   <div className="space-y-1.5 pt-2">
-                    <div className="flex justify-between text-[#7A756B]">
+                    <div className="flex justify-between text-[#6E6B65]">
                       <span>Subtotal</span><span>LKR {activeOrder.subtotal.toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between text-[#7A756B]">
+                    <div className="flex justify-between text-[#6E6B65]">
                       <span>Delivery ({activeOrder.customer.district})</span>
                       <span>{activeOrder.deliveryFee === 0 ? 'FREE' : `LKR ${activeOrder.deliveryFee}`}</span>
                     </div>
-                    <div className="flex justify-between font-bold text-sm text-[#22201E] pt-2 border-t border-[#F0EDE8]">
+                    <div className="flex justify-between font-bold text-sm text-[#22201E] pt-2 border-t border-[#E8E4DC]">
                       <span>Grand Total (COD)</span><span>LKR {activeOrder.total.toLocaleString()}</span>
                     </div>
                   </div>
@@ -334,11 +334,11 @@ function OrderManagementContent() {
                       <div key={idx}>
                         <div className="flex justify-between items-center">
                           <span className="font-bold text-[#22201E]">{h.status}</span>
-                          <span className="text-[10px] text-[#A09890]">
+                          <span className="text-[10px] text-[#6E6B65]">
                             {new Date(h.timestamp).toLocaleDateString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#8E8A80]">{h.note}</p>
+                        <p className="text-[11px] text-[#6E6B65]">{h.note}</p>
                       </div>
                     ))}
                   </div>
@@ -360,11 +360,11 @@ function OrderManagementContent() {
 
             {targetStatus === 'Cancelled' ? (
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-semibold text-[#4A4640] uppercase tracking-wider">Cancellation Reason *</label>
+                <label className="block text-[11px] font-semibold text-[#22201E] uppercase tracking-wider">Cancellation Reason *</label>
                 <select
                   value={cancellationReason}
                   onChange={(e) => setCancellationReason(e.target.value)}
-                  className="w-full text-xs bg-[#FDFCFB] border border-[#E8E4DC] rounded-xl p-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059]"
+                  className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl p-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059]"
                 >
                   <option>Customer requested cancellation via phone</option>
                   <option>Delivery address outside courier service zone</option>
@@ -374,20 +374,20 @@ function OrderManagementContent() {
               </div>
             ) : (
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-semibold text-[#4A4640] uppercase tracking-wider">Optional Internal Note</label>
+                <label className="block text-[11px] font-semibold text-[#22201E] uppercase tracking-wider">Optional Internal Note</label>
                 <input
                   type="text"
                   placeholder="e.g. Courier tracking code #CR-9821…"
                   value={statusNote}
                   onChange={(e) => setStatusNote(e.target.value)}
-                  className="w-full text-xs bg-[#FDFCFB] border border-[#E8E4DC] rounded-xl p-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059]"
+                  className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl p-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059]"
                 />
               </div>
             )}
 
             <div className="pt-2 flex justify-end gap-2">
               <button onClick={() => setStatusModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-[#E8E4DC] text-xs text-[#7A756B] hover:bg-[#F5F2ED] transition-colors">
+                className="px-4 py-2 rounded-xl border border-[#E8E4DC] text-xs text-[#6E6B65] hover:bg-[#F4EDE1] transition-colors">
                 Cancel
               </button>
               <button onClick={handleApplyStatusChange}

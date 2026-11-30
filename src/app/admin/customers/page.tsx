@@ -70,7 +70,7 @@ export default function CustomerManagementPage() {
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C5A059] mb-1">CRM</p>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">Customer Directory</h1>
-          <p className="text-xs text-[#8E8A80] mt-1">
+          <p className="text-xs text-[#6E6B65] mt-1">
             Build lasting relationships with customers from social media and website orders.
           </p>
         </div>
@@ -79,19 +79,19 @@ export default function CustomerManagementPage() {
       {/* KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-2xl bg-white border border-[#E8E4DC] shadow-[0_1px_4px_rgba(0,0,0,0.06)] space-y-1.5">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#9E9A93]">Total Unique Customers</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#6E6B65]">Total Unique Customers</p>
           <p className="font-serif text-2xl font-bold text-[#22201E]">{customers.length} Contacts</p>
-          <p className="text-[11px] text-[#8E8A80]">Acquired via social media &amp; website COD</p>
+          <p className="text-[11px] text-[#6E6B65]">Acquired via social media &amp; website COD</p>
         </div>
         <div className="p-5 rounded-2xl bg-white border border-[#E8E4DC] shadow-[0_1px_4px_rgba(0,0,0,0.06)] space-y-1.5">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#9E9A93]">Repeat Buyer Loyalty</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#6E6B65]">Repeat Buyer Loyalty</p>
           <p className="font-serif text-2xl font-bold text-emerald-700">{repeatCount} Repeat Clients</p>
-          <p className="text-[11px] text-[#8E8A80]">High affinity for new product releases</p>
+          <p className="text-[11px] text-[#6E6B65]">High affinity for new product releases</p>
         </div>
         <div className="p-5 rounded-2xl bg-white border border-[#E8E4DC] shadow-[0_1px_4px_rgba(0,0,0,0.06)] space-y-1.5">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#9E9A93]">Lifetime Customer Value</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#6E6B65]">Lifetime Customer Value</p>
           <p className="font-serif text-2xl font-bold text-[#22201E]">LKR {totalCustomerSpend.toLocaleString()}</p>
-          <p className="text-[11px] text-[#8E8A80]">Avg LKR {customers.length > 0 ? Math.round(totalCustomerSpend / customers.length).toLocaleString() : 0} per client</p>
+          <p className="text-[11px] text-[#6E6B65]">Avg LKR {customers.length > 0 ? Math.round(totalCustomerSpend / customers.length).toLocaleString() : 0} per client</p>
         </div>
       </div>
 
@@ -103,11 +103,11 @@ export default function CustomerManagementPage() {
             placeholder="Search by customer name, phone, or district…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full text-xs bg-[#FDFCFB] border border-[#E8E4DC] rounded-xl py-2.5 pl-9 pr-3 text-[#22201E] placeholder-[#C4C0B8] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059] transition-all"
+            className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl py-2.5 pl-9 pr-3 text-[#22201E] placeholder-[#C4C0B8] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059] transition-all"
           />
           <Search className="w-4 h-4 text-[#C4C0B8] absolute left-3 top-2.5 pointer-events-none" />
         </div>
-        <span className="text-xs text-[#A09890] hidden sm:inline">{filtered.length} customers</span>
+        <span className="text-xs text-[#6E6B65] hidden sm:inline">{filtered.length} customers</span>
       </div>
 
       {/* Table */}
@@ -119,13 +119,13 @@ export default function CustomerManagementPage() {
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center">
             <Users className="w-8 h-8 text-[#D8D4CC] mx-auto mb-3" />
-            <p className="text-xs text-[#A09890]">No customers yet. Orders placed on the website register here automatically.</p>
+            <p className="text-xs text-[#6E6B65]">No customers yet. Orders placed on the website register here automatically.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="bg-[#FDFCFB] border-b border-[#F0EDE8] text-[#A09890] uppercase text-[10px] tracking-widest">
+                <tr className="bg-[#FCFAF6] border-b border-[#E8E4DC] text-[#6E6B65] uppercase text-[10px] tracking-widest">
                   <th className="py-3 px-4 font-semibold">Customer</th>
                   <th className="py-3 px-4 font-semibold">Location</th>
                   <th className="py-3 px-4 font-semibold">Orders</th>
@@ -135,22 +135,22 @@ export default function CustomerManagementPage() {
                   <th className="py-3 px-4 font-semibold text-right">Contact</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F5F2ED]">
+              <tbody className="divide-y divide-[#E8E4DC]">
                 {filtered.map((customer) => (
-                  <tr key={customer.id} className="hover:bg-[#FDFCFB] transition-colors">
+                  <tr key={customer.id} className="hover:bg-[#FCFAF6] transition-colors">
                     <td className="py-3 px-4">
                       <p className="font-bold text-[#22201E]">{customer.name}</p>
-                      <p className="text-[10px] text-[#A09890]">{customer.email || 'No email'}</p>
+                      <p className="text-[10px] text-[#6E6B65]">{customer.email || 'No email'}</p>
                     </td>
                     <td className="py-3 px-4">
-                      <p className="font-medium text-[#4A4640]">{customer.district} District</p>
-                      <p className="text-[10px] text-[#A09890] truncate max-w-[140px]">{customer.address}</p>
+                      <p className="font-medium text-[#22201E]">{customer.district} District</p>
+                      <p className="text-[10px] text-[#6E6B65] truncate max-w-[140px]">{customer.address}</p>
                     </td>
                     <td className="py-3 px-4 font-semibold text-[#22201E]">
                       {customer.totalOrders} {customer.totalOrders === 1 ? 'order' : 'orders'}
                     </td>
                     <td className="py-3 px-4 font-bold text-[#22201E]">LKR {customer.totalSpent.toLocaleString()}</td>
-                    <td className="py-3 px-4 text-[#7A756B]">
+                    <td className="py-3 px-4 text-[#6E6B65]">
                       {new Date(customer.lastOrderDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
                     <td className="py-3 px-4">
@@ -160,7 +160,7 @@ export default function CustomerManagementPage() {
                           <Sparkles className="w-3 h-3 text-[#C5A059]" /> VIP Repeat
                         </span>
                       ) : (
-                        <span className="px-2.5 py-1 rounded-full bg-[#F0EDE8] text-[#7A756B] text-[10px] font-semibold">First-Time</span>
+                        <span className="px-2.5 py-1 rounded-full bg-[#F4EDE1] text-[#6E6B65] text-[10px] font-semibold">First-Time</span>
                       )}
                     </td>
                     <td className="py-3 px-4 text-right">

@@ -29,7 +29,7 @@ export default function DeliveryShippingPage() {
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">
             Delivery &amp; Shipping
           </h1>
-          <p className="text-xs text-[#7A756B] mt-0.5">
+          <p className="text-xs text-[#6E6B65] mt-0.5">
             Configure islandwide Sri Lanka Cash on Delivery rates and fulfillment rules.
           </p>
         </div>
@@ -45,44 +45,44 @@ export default function DeliveryShippingPage() {
       {/* Configuration Form */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl border border-[#E8E4DC] p-6 shadow-sm space-y-5">
-          <h2 className="font-serif text-base font-bold text-[#22201E] border-b border-[#F0EDE8] pb-3">
+          <h2 className="font-serif text-base font-bold text-[#22201E] border-b border-[#E8E4DC] pb-3">
             Islandwide COD Rates (LKR)
           </h2>
 
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="block text-[11px] font-bold text-[#5A5650] uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-[#22201E] uppercase tracking-wider mb-1">
                 Colombo &amp; Suburbs COD Delivery (LKR)
               </label>
               <input
                 type="number"
                 value={rates.colomboFee}
                 onChange={(e) => setRates({ ...rates, colomboFee: Number(e.target.value) })}
-                className="w-full text-xs bg-[#FDFCFB] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30"
+                className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#5A5650] uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-[#22201E] uppercase tracking-wider mb-1">
                 Outstation Districts COD Delivery (LKR)
               </label>
               <input
                 type="number"
                 value={rates.outstationFee}
                 onChange={(e) => setRates({ ...rates, outstationFee: Number(e.target.value) })}
-                className="w-full text-xs bg-[#FDFCFB] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30"
+                className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#5A5650] uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-[#22201E] uppercase tracking-wider mb-1">
                 Free Delivery Order Minimum (LKR)
               </label>
               <input
                 type="number"
                 value={rates.freeThreshold}
                 onChange={(e) => setRates({ ...rates, freeThreshold: Number(e.target.value) })}
-                className="w-full text-xs bg-[#FDFCFB] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30"
+                className="w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30"
               />
             </div>
 
@@ -98,24 +98,24 @@ export default function DeliveryShippingPage() {
 
         {/* Studio Logistics Info */}
         <div className="bg-white rounded-2xl border border-[#E8E4DC] p-6 shadow-sm space-y-4">
-          <h2 className="font-serif text-base font-bold text-[#22201E] border-b border-[#F0EDE8] pb-3">
+          <h2 className="font-serif text-base font-bold text-[#22201E] border-b border-[#E8E4DC] pb-3">
             Workshop Logistics &amp; Packaging
           </h2>
 
-          <div className="space-y-3 text-xs text-[#5A5650]">
-            <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8E4DC]/60 space-y-1">
+          <div className="space-y-3 text-xs text-[#22201E]">
+            <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8E4DC]/60 space-y-1">
               <p className="font-bold text-[#22201E]">Workshop Dispatch Point</p>
-              <p className="text-[11px] text-[#7A756B]">Negombo, Sri Lanka (Daily courier dispatches at 3:00 PM)</p>
+              <p className="text-[11px] text-[#6E6B65]">Negombo, Sri Lanka (Daily courier dispatches at 3:00 PM)</p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8E4DC]/60 space-y-1">
+            <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8E4DC]/60 space-y-1">
               <p className="font-bold text-[#22201E]">Safe Transit Packaging</p>
-              <p className="text-[11px] text-[#7A756B]">Multi-layer shock-proof mineral wrap &amp; branded rigid box protecting fine stone details.</p>
+              <p className="text-[11px] text-[#6E6B65]">Multi-layer shock-proof mineral wrap &amp; branded rigid box protecting fine stone details.</p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8E4DC]/60 space-y-1">
+            <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8E4DC]/60 space-y-1">
               <p className="font-bold text-[#22201E]">Doorstep Inspection</p>
-              <p className="text-[11px] text-[#7A756B]">Customers inspect handcrafted items upon arrival before paying Cash on Delivery.</p>
+              <p className="text-[11px] text-[#6E6B65]">Customers inspect handcrafted items upon arrival before paying Cash on Delivery.</p>
             </div>
           </div>
         </div>

@@ -40,7 +40,7 @@ export default function StockInventoryPage() {
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">
               Stock &amp; Inventory
             </h1>
-            <p className="text-xs text-[#7A756B] mt-0.5">
+            <p className="text-xs text-[#6E6B65] mt-0.5">
               Monitor and replenish handmade Buddha statues and organic zen decor.
             </p>
           </div>
@@ -48,7 +48,7 @@ export default function StockInventoryPage() {
 
         <button
           onClick={load}
-          className="p-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#7A756B] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-all shadow-sm"
+          className="p-2.5 rounded-xl bg-white border border-[#E8E4DC] text-[#6E6B65] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-all shadow-sm"
           title="Refresh"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -69,7 +69,7 @@ export default function StockInventoryPage() {
       <div className="bg-white rounded-2xl border border-[#E8E4DC] overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#FAF8F5] border-b border-[#E8E4DC] text-[10px] font-bold uppercase tracking-wider text-[#8E8A80]">
+            <thead className="bg-[#FAF7F2] border-b border-[#E8E4DC] text-[10px] font-bold uppercase tracking-wider text-[#6E6B65]">
               <tr>
                 <th className="px-5 py-3.5">Product</th>
                 <th className="px-5 py-3.5">Category</th>
@@ -78,11 +78,11 @@ export default function StockInventoryPage() {
                 <th className="px-5 py-3.5 text-right">Quick Stock Adjustment</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0EDE8]">
+            <tbody className="divide-y divide-[#E8E4DC]">
               {products.map((p) => {
                 const isLow = p.stockQuantity <= 3;
                 return (
-                  <tr key={p.id} className="hover:bg-[#FAF9F6] transition-colors">
+                  <tr key={p.id} className="hover:bg-[#FAF7F2] transition-colors">
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
                         <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#FAF7F2] flex-shrink-0">
@@ -95,11 +95,11 @@ export default function StockInventoryPage() {
                         </div>
                         <div>
                           <p className="font-serif font-bold text-sm text-[#22201E]">{p.name}</p>
-                          <p className="text-[10px] text-[#8E8A80]">SKU: {p.sku || p.id}</p>
+                          <p className="text-[10px] text-[#6E6B65]">SKU: {p.sku || p.id}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-[#5A5650]">{p.categoryName}</td>
+                    <td className="px-5 py-3.5 text-[#22201E]">{p.categoryName}</td>
                     <td className="px-5 py-3.5 font-semibold text-[#22201E]">
                       LKR {p.price.toLocaleString()}
                     </td>
@@ -119,7 +119,7 @@ export default function StockInventoryPage() {
                         <button
                           onClick={() => adjustStock(p, -1)}
                           disabled={p.stockQuantity <= 0}
-                          className="w-7 h-7 rounded-lg bg-white border border-[#E8E4DC] flex items-center justify-center text-[#5A5650] hover:text-[#22201E] disabled:opacity-40 transition-colors"
+                          className="w-7 h-7 rounded-lg bg-white border border-[#E8E4DC] flex items-center justify-center text-[#22201E] hover:text-[#22201E] disabled:opacity-40 transition-colors"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
@@ -128,7 +128,7 @@ export default function StockInventoryPage() {
                         </span>
                         <button
                           onClick={() => adjustStock(p, 1)}
-                          className="w-7 h-7 rounded-lg bg-white border border-[#E8E4DC] flex items-center justify-center text-[#5A5650] hover:text-[#22201E] transition-colors"
+                          className="w-7 h-7 rounded-lg bg-white border border-[#E8E4DC] flex items-center justify-center text-[#22201E] hover:text-[#22201E] transition-colors"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>

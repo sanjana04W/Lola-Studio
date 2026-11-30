@@ -40,7 +40,7 @@ export default function FeaturedProductsPage() {
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">
               Featured Products
             </h1>
-            <p className="text-xs text-[#7A756B] mt-0.5">
+            <p className="text-xs text-[#6E6B65] mt-0.5">
               Curate the signature handcrafted masterpieces highlighted on Lola Studio&apos;s homepage.
             </p>
           </div>
@@ -74,7 +74,7 @@ export default function FeaturedProductsPage() {
                 className={`absolute top-3 right-3 p-2 rounded-full shadow-md transition-all ${
                   product.isFeatured
                     ? 'bg-[#C5A059] text-white hover:bg-[#B38F48]'
-                    : 'bg-white/90 text-[#8E8A80] hover:text-[#C5A059]'
+                    : 'bg-white/90 text-[#6E6B65] hover:text-[#C5A059]'
                 }`}
                 title={product.isFeatured ? 'Remove from Featured' : 'Add to Featured'}
               >
@@ -89,7 +89,7 @@ export default function FeaturedProductsPage() {
               <h3 className="font-serif font-bold text-sm text-[#22201E] line-clamp-1 mt-0.5">
                 {product.name}
               </h3>
-              <p className="font-semibold text-xs text-[#5A5650] mt-1">
+              <p className="font-semibold text-xs text-[#22201E] mt-1">
                 LKR {product.price.toLocaleString()}
               </p>
             </div>
@@ -99,7 +99,7 @@ export default function FeaturedProductsPage() {
               className={`w-full py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
                 product.isFeatured
                   ? 'bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/50'
-                  : 'bg-[#FAF7F2] text-[#5A5650] hover:bg-[#F0EDE8]'
+                  : 'bg-[#FAF7F2] text-[#22201E] hover:bg-[#F4EDE1]'
               }`}
             >
               {product.isFeatured ? (

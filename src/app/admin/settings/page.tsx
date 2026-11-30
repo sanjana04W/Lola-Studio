@@ -14,13 +14,13 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-[11px] font-semibold text-[#4A4640] uppercase tracking-wider">{label}</label>
+      <label className="block text-[11px] font-semibold text-[#22201E] uppercase tracking-wider">{label}</label>
       <input
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={`w-full text-xs bg-[#FDFCFB] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] placeholder-[#C4C0B8] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059] transition-all ${mono ? 'font-mono' : ''}`}
+        className={`w-full text-xs bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] placeholder-[#C4C0B8] focus:outline-none focus:ring-2 focus:ring-[#C5A059]/30 focus:border-[#C5A059] transition-all ${mono ? 'font-mono' : ''}`}
       />
     </div>
   );
@@ -30,7 +30,7 @@ function Field({
 function SettingsCard({ icon: Icon, title, children }: { icon: React.ElementType; title: string; children: React.ReactNode }) {
   return (
     <div className="bg-white rounded-2xl border border-[#E8E4DC] shadow-[0_1px_4px_rgba(0,0,0,0.06)] overflow-hidden">
-      <div className="px-6 py-4 border-b border-[#F0EDE8] flex items-center gap-2.5">
+      <div className="px-6 py-4 border-b border-[#E8E4DC] flex items-center gap-2.5">
         <div className="w-8 h-8 rounded-xl bg-[#C5A059]/10 flex items-center justify-center flex-shrink-0">
           <Icon className="w-4 h-4 text-[#C5A059]" />
         </div>
@@ -100,7 +100,7 @@ export default function AdminSettingsPage() {
       <div>
         <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C5A059] mb-1">Configuration</p>
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">Store &amp; Tracking Settings</h1>
-        <p className="text-xs text-[#8E8A80] mt-1">
+        <p className="text-xs text-[#6E6B65] mt-1">
           Configure contact coordinates, delivery fees, and marketing attribution pixels.
         </p>
       </div>
@@ -135,10 +135,10 @@ export default function AdminSettingsPage() {
             onChange={set('announcementText')}
             placeholder="e.g. ✨ Islandwide COD Available…"
           />
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#FDFCFB] border border-[#E8E4DC]">
+          <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#FCFAF6] border border-[#E8E4DC]">
             <div>
               <p className="text-xs font-semibold text-[#22201E]">Store Status</p>
-              <p className="text-[11px] text-[#8E8A80]">Toggle to temporarily close the storefront</p>
+              <p className="text-[11px] text-[#6E6B65]">Toggle to temporarily close the storefront</p>
             </div>
             <button
               type="button"
@@ -161,7 +161,7 @@ export default function AdminSettingsPage() {
 
         {/* Pixels */}
         <SettingsCard icon={Share2} title="Social Marketing Pixels">
-          <p className="text-xs text-[#8E8A80] leading-relaxed">
+          <p className="text-xs text-[#6E6B65] leading-relaxed">
             Configure your Meta (Facebook) and TikTok Pixel IDs. When populated, conversion events (PageView, AddToCart, InitiateCheckout, Purchase) automatically fire.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -184,14 +184,14 @@ export default function AdminSettingsPage() {
       </form>
 
       {/* Database seeder */}
-      <div className="rounded-2xl border border-[#E8E4DC] p-6 space-y-3" style={{ background: 'linear-gradient(135deg, #FDFCFB, #F7F4EF)' }}>
+      <div className="rounded-2xl border border-[#E8E4DC] p-6 space-y-3" style={{ background: 'linear-gradient(135deg, #FCFAF6, #FAF7F2)' }}>
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-[#22201E] flex items-center justify-center">
             <Database className="w-4 h-4 text-[#C5A059]" />
           </div>
           <h3 className="font-serif text-base font-bold text-[#22201E]">Firestore Catalog Initializer</h3>
         </div>
-        <p className="text-xs text-[#8E8A80] leading-relaxed max-w-2xl">
+        <p className="text-xs text-[#6E6B65] leading-relaxed max-w-2xl">
           Need to sync or re-populate the official 24 items with all 3 parent categories and local images into your Firebase Firestore database? Click below to run the batch seed transaction.
         </p>
         <button

@@ -119,7 +119,7 @@ function SidebarView({ currentPath, role, onCloseMobile, onLogout }: SidebarView
 
       {/* Nav Group Label */}
       <div className="px-5 pt-4 pb-2 flex items-center justify-between">
-        <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-[#8E8A80]">Navigation</span>
+        <span className="text-[10px] font-bold tracking-[0.18em] uppercase text-[#6E6B65]">Navigation</span>
         <span className="text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/40">
           {role === 'owner' ? 'Owner' : 'Staff'}
         </span>
@@ -140,12 +140,12 @@ function SidebarView({ currentPath, role, onCloseMobile, onLogout }: SidebarView
               className={`flex items-center gap-3 px-3.5 py-2.5 text-xs transition-all group ${
                 active
                   ? 'bg-[#FAF4E6] text-[#8B6914] border border-[#C5A059]/60 font-semibold rounded-2xl shadow-[0_1px_3px_rgba(197,160,89,0.12)]'
-                  : 'text-[#5A5650] hover:text-[#22201E] hover:bg-[#FAF7F2] font-medium rounded-xl'
+                  : 'text-[#6E6B65] hover:text-[#22201E] hover:bg-[#FAF7F2] font-medium rounded-xl'
               }`}
             >
               <Icon
                 className={`w-4 h-4 flex-shrink-0 ${
-                  active ? 'text-[#8B6914]' : 'text-[#8E8A80] group-hover:text-[#22201E]'
+                  active ? 'text-[#8B6914]' : 'text-[#6E6B65] group-hover:text-[#22201E]'
                 }`}
               />
               <span className="leading-none">{item.name}</span>
@@ -164,8 +164,8 @@ function SidebarView({ currentPath, role, onCloseMobile, onLogout }: SidebarView
       </nav>
 
       {/* Bottom Actions */}
-      <div className="p-3 border-t border-[#E8E4DC] space-y-2 bg-[#FAF9F6]">
-        <div className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[#E8E4DC] bg-white text-[11px] font-semibold text-[#5A5650] shadow-sm">
+      <div className="p-3 border-t border-[#E8E4DC] space-y-2 bg-[#FAF7F2]">
+        <div className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[#E8E4DC] bg-white text-[11px] font-semibold text-[#22201E] shadow-sm">
           <Shield className="w-3.5 h-3.5 text-[#C5A059]" />
           FULL OWNER ACCESS
         </div>
@@ -173,9 +173,9 @@ function SidebarView({ currentPath, role, onCloseMobile, onLogout }: SidebarView
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[#E8E4DC] bg-white text-[11px] font-medium text-[#5A5650] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-colors shadow-sm"
+          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[#E8E4DC] bg-white text-[11px] font-medium text-[#6E6B65] hover:text-[#22201E] hover:border-[#C5A059]/40 transition-colors shadow-sm"
         >
-          <ExternalLink className="w-3.5 h-3.5 text-[#8E8A80]" />
+          <ExternalLink className="w-3.5 h-3.5 text-[#6E6B65]" />
           Visit Online Store
         </a>
         <button
@@ -238,7 +238,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs text-[#7A756B] uppercase tracking-widest font-medium">Verifying access…</p>
+          <p className="text-xs text-[#6E6B65] uppercase tracking-widest font-medium">Verifying access…</p>
         </div>
       </div>
     );
@@ -272,7 +272,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <div className="absolute top-4 right-4 z-20">
               <button
                 onClick={() => setSidebarOpen(false)}
-                className="p-1.5 rounded-xl text-[#7A756B] hover:text-[#22201E] hover:bg-[#F0EDE8] transition-colors"
+                className="p-1.5 rounded-xl text-[#6E6B65] hover:text-[#22201E] hover:bg-[#F4EDE1] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -297,7 +297,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-[#5A5650] hover:text-[#22201E] hover:bg-[#F0EDE8] transition-colors"
+              className="lg:hidden p-2 rounded-xl text-[#6E6B65] hover:text-[#22201E] hover:bg-[#F4EDE1] transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -310,7 +310,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="flex items-center gap-2.5 sm:gap-4">
 
             {/* Revenue */}
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E6F8F0] border border-[#A7F3D0] text-[#0D9488] text-xs font-semibold">
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#C5A059]/10 border border-[#C5A059]/30 text-[#8B6914] text-xs font-semibold">
               <ArrowUpRight className="w-3.5 h-3.5" />
               LKR 39,400
             </div>
@@ -319,11 +319,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <div className="relative" ref={roleDropdownRef}>
               <button
                 onClick={() => setRoleMenuOpen(!roleMenuOpen)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E8E4DC] bg-[#FAF8F5] text-[11px] font-semibold text-[#5A5650] hover:border-[#C5A059]/50 transition-all shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E8E4DC] bg-[#FAF7F2] text-[11px] font-semibold text-[#22201E] hover:border-[#C5A059]/50 transition-all shadow-sm"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-[#C5A059]" />
                 ROLE: {role === 'owner' ? 'Owner' : 'Staff'}
-                <ChevronDown className="w-3 h-3 text-[#8E8A80]" />
+                <ChevronDown className="w-3 h-3 text-[#6E6B65]" />
               </button>
               {roleMenuOpen && (
                 <div className="absolute right-0 mt-2 w-40 bg-white rounded-2xl border border-[#E8E4DC] shadow-lg py-1.5 z-40 text-xs">
@@ -350,7 +350,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <div className="relative" ref={notifRef}>
               <button
                 onClick={() => setNotifOpen(!notifOpen)}
-                className="relative p-2 rounded-xl text-[#7A756B] hover:text-[#22201E] hover:bg-[#FAF7F2] transition-colors"
+                className="relative p-2 rounded-xl text-[#6E6B65] hover:text-[#22201E] hover:bg-[#FAF7F2] transition-colors"
               >
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
@@ -363,7 +363,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {notifOpen && (
                 <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-[#E8E4DC] shadow-xl z-40 overflow-hidden">
                   {/* Notif header */}
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-[#F0EDE8] bg-[#FDFCFB]">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-[#E8E4DC] bg-[#FAF7F2]">
                     <div className="flex items-center gap-2">
                       <Bell className="w-3.5 h-3.5 text-[#22201E]" />
                       <span className="font-bold text-sm text-[#22201E]">Notifications</span>
@@ -376,30 +376,30 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     <div className="flex items-center gap-3">
                       <button
                         onClick={markAllRead}
-                        className="text-[11px] text-[#7A756B] hover:text-[#22201E] flex items-center gap-1 transition-colors"
+                        className="text-[11px] text-[#6E6B65] hover:text-[#22201E] flex items-center gap-1 transition-colors"
                       >
                         <Check className="w-3 h-3" /> All read
                       </button>
-                      <button onClick={() => setNotifOpen(false)} className="text-[#8E8A80] hover:text-[#22201E]">
+                      <button onClick={() => setNotifOpen(false)} className="text-[#6E6B65] hover:text-[#22201E]">
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
 
                   {/* Notif list */}
-                  <div className="max-h-72 overflow-y-auto divide-y divide-[#F5F2ED]">
+                  <div className="max-h-72 overflow-y-auto divide-y divide-[#E8E4DC]">
                     {notifications.length === 0 ? (
-                      <div className="py-10 text-center text-xs text-[#8E8A80]">No notifications</div>
+                      <div className="py-10 text-center text-xs text-[#6E6B65]">No notifications</div>
                     ) : (
                       notifications.map((notif) => (
                         <div
                           key={notif.id}
-                          className={`flex items-start gap-3 px-4 py-3 hover:bg-[#FAF8F5] transition-colors ${
+                          className={`flex items-start gap-3 px-4 py-3 hover:bg-[#FAF7F2] transition-colors ${
                             notif.unread ? 'border-l-2 border-[#C5A059]' : 'border-l-2 border-transparent'
                           }`}
                         >
-                          <div className="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <ShoppingBag className="w-4 h-4 text-emerald-600" />
+                          <div className="w-9 h-9 rounded-full bg-[#C5A059]/15 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <ShoppingBag className="w-4 h-4 text-[#8B6914]" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between gap-2">
@@ -412,14 +412,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                 {notif.title}
                               </Link>
                               <div className="flex items-center gap-1 flex-shrink-0">
-                                <span className="text-[10px] text-[#8E8A80] whitespace-nowrap">{notif.time}</span>
-                                <button onClick={() => dismissNotif(notif.id)} className="text-[#C4C0B8] hover:text-[#8E8A80]">
+                                <span className="text-[10px] text-[#6E6B65] whitespace-nowrap">{notif.time}</span>
+                                <button onClick={() => dismissNotif(notif.id)} className="text-[#C5A059]/40 hover:text-[#6E6B65]">
                                   <X className="w-3 h-3" />
                                 </button>
                               </div>
                             </div>
                             <p className="text-xs font-semibold text-[#22201E] mt-0.5">{notif.customerName}</p>
-                            <p className="text-[11px] text-[#7A756B] mt-0.5">{notif.details}</p>
+                            <p className="text-[11px] text-[#6E6B65] mt-0.5">{notif.details}</p>
                           </div>
                         </div>
                       ))
@@ -427,12 +427,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   </div>
 
                   {/* Footer links */}
-                  <div className="flex border-t border-[#F0EDE8] divide-x divide-[#F0EDE8]">
+                  <div className="flex border-t border-[#E8E4DC] divide-x divide-[#E8E4DC]">
                     <Link
                       href="/admin/orders"
                       prefetch={true}
                       onClick={() => setNotifOpen(false)}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold text-[#5A5650] hover:text-[#22201E] hover:bg-[#FAF8F5] transition-colors"
+                      className="flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold text-[#6E6B65] hover:text-[#22201E] hover:bg-[#FAF7F2] transition-colors"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" /> View Orders
                     </Link>
@@ -440,7 +440,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       href="/admin/messages"
                       prefetch={true}
                       onClick={() => setNotifOpen(false)}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold text-[#5A5650] hover:text-[#22201E] hover:bg-[#FAF8F5] transition-colors"
+                      className="flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold text-[#6E6B65] hover:text-[#22201E] hover:bg-[#FAF7F2] transition-colors"
                     >
                       <MessageSquare className="w-3.5 h-3.5" /> View Messages
                     </Link>
@@ -451,12 +451,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
             {/* Admin profile */}
             <div className="flex items-center gap-2 pl-1 sm:pl-2 border-l border-[#E8E4DC]">
-              <div className="w-8 h-8 rounded-full bg-[#7A4B22] text-white flex items-center justify-center font-bold text-xs shadow-sm">
+              <div className="w-8 h-8 rounded-full bg-[#2d1e17] text-white flex items-center justify-center font-bold text-xs shadow-sm">
                 LS
               </div>
               <div className="hidden md:flex flex-col text-left">
                 <span className="text-xs font-bold text-[#22201E] leading-none">Admin Manager</span>
-                <span className="text-[9px] font-bold text-[#8E8A80] tracking-wider uppercase leading-none mt-1">
+                <span className="text-[9px] font-bold text-[#6E6B65] tracking-wider uppercase leading-none mt-1">
                   OWNER (SUPER ADMIN)
                 </span>
               </div>

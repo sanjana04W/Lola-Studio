@@ -60,7 +60,7 @@ export default function AuditLogsPage() {
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#22201E]">
               Audit Logs
             </h1>
-            <p className="text-xs text-[#7A756B] mt-0.5">
+            <p className="text-xs text-[#6E6B65] mt-0.5">
               Immutable history of administrative actions, stock changes, and security events.
             </p>
           </div>
@@ -73,9 +73,9 @@ export default function AuditLogsPage() {
 
       {/* Logs Table */}
       <div className="bg-white rounded-2xl border border-[#E8E4DC] overflow-hidden shadow-sm">
-        <div className="divide-y divide-[#F0EDE8]">
+        <div className="divide-y divide-[#E8E4DC]">
           {logs.map((log) => (
-            <div key={log.id} className="p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-[#FAF9F6] transition-colors">
+            <div key={log.id} className="p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-[#FAF7F2] transition-colors">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="font-serif font-bold text-xs text-[#22201E]">{log.action}</span>
@@ -83,11 +83,11 @@ export default function AuditLogsPage() {
                     {log.type}
                   </span>
                 </div>
-                <p className="text-xs text-[#5A5650]">{log.details}</p>
-                <p className="text-[10px] text-[#8E8A80]">Performed by: {log.user}</p>
+                <p className="text-xs text-[#22201E]">{log.details}</p>
+                <p className="text-[10px] text-[#6E6B65]">Performed by: {log.user}</p>
               </div>
 
-              <span className="text-[11px] font-medium text-[#8E8A80] flex-shrink-0">
+              <span className="text-[11px] font-medium text-[#6E6B65] flex-shrink-0">
                 {log.time}
               </span>
             </div>
