@@ -31,6 +31,7 @@ const ORDERS_COLLECTION = 'orders';
 const CUSTOMERS_COLLECTION = 'customers';
 const SETTINGS_COLLECTION = 'settings';
 const SETTINGS_DOC_ID = 'store_config';
+const MESSAGES_COLLECTION = 'messages';
 
 // LocalStorage persistence keys so edits always save & reflect immediately
 const LS_PRODUCTS_OVERRIDES = 'lola_products_overrides';
@@ -40,6 +41,22 @@ const LS_CATEGORIES_DELETED = 'lola_categories_deleted';
 const LS_STORE_SETTINGS = 'lola_store_settings';
 const LS_PROMOTIONS = 'lola_promotions';
 const LS_TESTIMONIALS = 'lola_testimonials';
+const LS_MESSAGES = 'lola_customer_messages';
+
+export type MessageStatus = 'New' | 'In Progress' | 'Resolved';
+
+export interface CustomerMessage {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  preview: string;
+  fullMessage: string;
+  createdAt: string;
+  status: MessageStatus;
+  internalNotes?: string;
+}
 
 export interface PromoItem {
   id: string;
@@ -640,6 +657,105 @@ export function getTestimonials(): ReviewItem[] {
 
 export function saveTestimonials(reviews: ReviewItem[]): void {
   writeLS(LS_TESTIMONIALS, reviews);
+}
+
+// --- CUSTOMER MESSAGES ---
+export async function getMessages(): Promise<CustomerMessage[]> {
+  const localMessages = readLS<CustomerMessage[]>(LS_MESSAGES, []);
+  if (typeof window === 'undefined') return localMessages;
+
+  try {
+    const colRef = collection(db, MESSAGES_COLLECTION);
+    const q = query(colRef, orderBy('createdAt', 'desc'));
+    const snapshot = await withTimeout(getDocs(q), 1200, null as any);
+    if (snapshot) {
+      const remote: CustomerMessage[] = [];
+      snapshot.forEach((d: any) => {
+        remote.push({ id: d.id, ...(d.data() as Omit<CustomerMessage, 'id'>) });
+      });
+      const map = new Map<string, CustomerMessage>();
+      for (const m of remote) map.set(m.id, m);
+      for (const m of localMessages) map.set(m.id, m); // local updates take precedence
+      return Array.from(map.values()).sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    }
+  } catch (err) {
+    console.warn('Messages fetch fallback:', err);
+  }
+
+  return [...localMessages].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+}
+
+export async function submitContactMessage(input: {
+  name: string;
+  email?: string;
+  phone: string;
+  subject?: string;
+  message: string;
+}): Promise<CustomerMessage> {
+  const id = `msg-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+  const cleanMessage = input.message.trim();
+  const newMsg: CustomerMessage = {
+    id,
+    name: input.name.trim(),
+    email: input.email?.trim() || '',
+    phone: input.phone.trim(),
+    subject: input.subject?.trim() || `Inquiry from ${input.name.trim()}`,
+    preview: cleanMessage.length > 140 ? `${cleanMessage.slice(0, 140)}...` : cleanMessage,
+    fullMessage: cleanMessage,
+    createdAt: new Date().toISOString(),
+    status: 'New',
+    internalNotes: '',
+  };
+
+  if (typeof window !== 'undefined') {
+    const existing = readLS<CustomerMessage[]>(LS_MESSAGES, []);
+    writeLS(LS_MESSAGES, [newMsg, ...existing]);
+  }
+
+  try {
+    await withTimeout(setDoc(doc(db, MESSAGES_COLLECTION, id), newMsg), 1500, undefined);
+  } catch (err) {
+    console.warn('Firestore submitContactMessage fallback (saved locally):', err);
+  }
+
+  return newMsg;
+}
+
+export async function updateCustomerMessage(
+  id: string,
+  updates: Partial<Pick<CustomerMessage, 'status' | 'internalNotes'>>
+): Promise<void> {
+  if (typeof window !== 'undefined') {
+    const existing = readLS<CustomerMessage[]>(LS_MESSAGES, []);
+    const next = existing.map((m) => (m.id === id ? { ...m, ...updates } : m));
+    writeLS(LS_MESSAGES, next);
+  }
+
+  try {
+    await withTimeout(updateDoc(doc(db, MESSAGES_COLLECTION, id), updates), 1500, undefined);
+  } catch (err) {
+    console.warn('Firestore updateCustomerMessage fallback (saved locally):', err);
+  }
+}
+
+export async function deleteCustomerMessage(id: string): Promise<void> {
+  if (typeof window !== 'undefined') {
+    const existing = readLS<CustomerMessage[]>(LS_MESSAGES, []);
+    writeLS(
+      LS_MESSAGES,
+      existing.filter((m) => m.id !== id)
+    );
+  }
+
+  try {
+    await withTimeout(deleteDoc(doc(db, MESSAGES_COLLECTION, id)), 1500, undefined);
+  } catch (err) {
+    console.warn('Firestore deleteCustomerMessage fallback:', err);
+  }
 }
 
 // --- SEED DATABASE UTILITY ---

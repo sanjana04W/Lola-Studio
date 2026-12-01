@@ -1,19 +1,45 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MapPin, Phone, Mail, Clock, MessageCircle, Send, CheckCircle2 } from 'lucide-react';
+import { submitContactMessage } from '@/services/storeService';
+import { useAuth } from '@/context/AuthContext';
 
 export default function ContactPage() {
+  const { customer } = useAuth();
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
+    email: '',
     phone: '',
+    subject: '',
     message: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (customer) {
+      setFormData((prev) => ({
+        ...prev,
+        name: prev.name || customer.name || '',
+        email: prev.email || customer.email || '',
+        phone: prev.phone || customer.phone || '',
+      }));
+    }
+  }, [customer]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.message) return;
+    if (!formData.name.trim() || !formData.message.trim()) return;
+    setSending(true);
+    await submitContactMessage({
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      subject: formData.subject,
+      message: formData.message,
+    });
+    setSending(false);
     setSubmitted(true);
   };
 
@@ -131,35 +157,81 @@ export default function ContactPage() {
                   <p className="text-xs text-emerald-800 max-w-sm mx-auto">
                     Your message has been received. You can also chat with us on WhatsApp at 075 148 3613 for urgent order questions.
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormData({
+                        name: customer?.name || '',
+                        email: customer?.email || '',
+                        phone: customer?.phone || '',
+                        subject: '',
+                        message: '',
+                      });
+                      setSubmitted(false);
+                    }}
+                    className="inline-block mt-2 px-4 py-2 rounded-xl border border-emerald-300 text-xs font-semibold text-emerald-800 hover:bg-emerald-100/70 transition-colors"
+                  >
+                    Send Another Message
+                  </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-brand-800 mb-1">
-                      Your Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Ruwan Silva"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full text-xs bg-brand-50/70 border border-brand-200 rounded-xl py-2.5 px-3 text-brand-950 focus:outline-none focus:ring-1 focus:ring-brand-500"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-brand-800 mb-1">
+                        Your Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Ruwan Silva"
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        className="w-full text-xs bg-brand-50/70 border border-brand-200 rounded-xl py-2.5 px-3 text-brand-950 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-brand-800 mb-1">
+                        Phone Number *
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="e.g. 077 123 4567"
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        className="w-full text-xs bg-brand-50/70 border border-brand-200 rounded-xl py-2.5 px-3 text-brand-950 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                      />
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-brand-800 mb-1">
-                      Phone Number *
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="e.g. 077 123 4567"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full text-xs bg-brand-50/70 border border-brand-200 rounded-xl py-2.5 px-3 text-brand-950 focus:outline-none focus:ring-1 focus:ring-brand-500"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-brand-800 mb-1">
+                        Email Address <span className="font-normal text-brand-500">(Optional)</span>
+                      </label>
+                      <input
+                        type="email"
+                        placeholder="e.g. ruwan@email.com"
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        className="w-full text-xs bg-brand-50/70 border border-brand-200 rounded-xl py-2.5 px-3 text-brand-950 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-brand-800 mb-1">
+                        Subject <span className="font-normal text-brand-500">(Optional)</span>
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Custom Statue / Order Question"
+                        value={formData.subject}
+                        onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                        className="w-full text-xs bg-brand-50/70 border border-brand-200 rounded-xl py-2.5 px-3 text-brand-950 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                      />
+                    </div>
                   </div>
 
                   <div>
@@ -178,10 +250,11 @@ export default function ContactPage() {
 
                   <button
                     type="submit"
-                    className="w-full py-3.5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all shadow-soft"
+                    disabled={sending}
+                    className="w-full py-3.5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all shadow-soft disabled:opacity-60"
                   >
                     <Send className="w-4 h-4" />
-                    <span>Send Message</span>
+                    <span>{sending ? 'Sending Message...' : 'Send Message'}</span>
                   </button>
                 </form>
               )}

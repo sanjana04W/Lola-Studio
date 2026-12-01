@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { AdminRole, UserRole, canAccessRoute, getRoleLabel } from '@/lib/rbac';
-import { getOrders } from '@/services/storeService';
+import { getOrders, getMessages } from '@/services/storeService';
 import { Order } from '@/types';
 import {
   LayoutDashboard,
@@ -92,11 +92,19 @@ interface SidebarViewProps {
   currentPath: string;
   role: UserRole;
   orderBadgeCount: number;
+  messageBadgeCount: number;
   onCloseMobile?: () => void;
   onLogout: () => void;
 }
 
-function SidebarView({ currentPath, role, orderBadgeCount, onCloseMobile, onLogout }: SidebarViewProps) {
+function SidebarView({
+  currentPath,
+  role,
+  orderBadgeCount,
+  messageBadgeCount,
+  onCloseMobile,
+  onLogout,
+}: SidebarViewProps) {
   const visibleNavItems = NAV_ITEMS.filter((item) => canAccessRoute(role, item.href));
   const roleLabel = getRoleLabel(role);
   const accessBadgeLabel =
@@ -162,6 +170,15 @@ function SidebarView({ currentPath, role, orderBadgeCount, onCloseMobile, onLogo
                   {orderBadgeCount}
                 </span>
               )}
+              {item.href === '/admin/messages' && messageBadgeCount > 0 && (
+                <span
+                  className={`ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    active ? 'bg-white/20 text-white' : 'bg-[#543c2f] text-white'
+                  }`}
+                >
+                  {messageBadgeCount}
+                </span>
+              )}
             </Link>
           );
         })}
@@ -206,6 +223,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
+  const [newMessagesCount, setNewMessagesCount] = useState(0);
   const [totalRevenue, setTotalRevenue] = useState(0);
 
   const roleDropdownRef = useRef<HTMLDivElement>(null);
@@ -217,16 +235,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     const syncOrdersAndNotifs = async () => {
-      const orders: Order[] = await getOrders();
+      const [orders, msgs] = await Promise.all([getOrders(), getMessages()]);
       setPendingOrdersCount(orders.filter((o) => o.status === 'Pending').length);
+      setNewMessagesCount(msgs.filter((m) => m.status === 'New').length);
       setTotalRevenue(
         orders.reduce((sum, o) => (o.status !== 'Cancelled' ? sum + (o.total || 0) : sum), 0)
       );
 
       const readIds = new Set(getReadNotifIds());
-      const activeNotifs: AdminNotification[] = orders
+      const orderNotifs: AdminNotification[] = orders
         .filter((o) => !readIds.has(o.id))
-        .slice(0, 10)
+        .slice(0, 8)
         .map((o) => ({
           id: o.id,
           title: `New Order: ${o.orderNumber}`,
@@ -243,7 +262,26 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           unread: true,
           link: `/admin/orders?search=${o.orderNumber}`,
         }));
-      setNotifications(activeNotifs);
+
+      const msgNotifs: AdminNotification[] = msgs
+        .filter((m) => m.status === 'New' && !readIds.has(m.id))
+        .slice(0, 8)
+        .map((m) => ({
+          id: m.id,
+          title: `New Message: ${m.subject}`,
+          time: new Date(m.createdAt).toLocaleString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+          customerName: m.name,
+          details: m.preview,
+          unread: true,
+          link: '/admin/messages',
+        }));
+
+      setNotifications([...msgNotifs, ...orderNotifs].slice(0, 12));
     };
 
     if (mounted && isAdmin) {
@@ -324,6 +362,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           currentPath={currentPath}
           role={role}
           orderBadgeCount={pendingOrdersCount}
+          messageBadgeCount={newMessagesCount}
           onLogout={handleLogout}
         />
       </aside>
@@ -345,6 +384,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               currentPath={currentPath}
               role={role}
               orderBadgeCount={pendingOrdersCount}
+              messageBadgeCount={newMessagesCount}
               onCloseMobile={() => setSidebarOpen(false)}
               onLogout={handleLogout}
             />
@@ -470,7 +510,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                           }`}
                         >
                           <div className="w-9 h-9 rounded-full bg-[#543c2f]/15 flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <ShoppingBag className="w-4 h-4 text-[#543c2f]" />
+                            {notif.link === '/admin/messages' ? (
+                              <MessageSquare className="w-4 h-4 text-[#543c2f]" />
+                            ) : (
+                              <ShoppingBag className="w-4 h-4 text-[#543c2f]" />
+                            )}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between gap-2">
