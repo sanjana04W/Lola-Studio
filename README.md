@@ -1,45 +1,179 @@
-# Lola Studio — Artisanal Zen & Home Decor E-Commerce
+# ✨ Lola Studio – Premium Artisanal E-Commerce Platform
 
-An e-commerce storefront and operations admin panel for **Lola Studio** (Negombo, Sri Lanka), specializing in handcrafted mineral-cast Buddha statues, organic zen home decor, incense holders, and gift sets with **Islandwide Cash on Delivery (COD)** and SMS OTP verification.
+**Crafted with Intention.**
 
----
+Lola Studio is a premium, full-stack e-commerce platform designed to deliver an elegant and immersive online shopping experience. Built around a unique spiritual aesthetic and artisanal luxury, the platform combines a modern consumer storefront with a powerful administrative dashboard.
 
-## Tech Stack
+The system enables customers to explore products, manage their accounts, place orders, and communicate with the support team, while administrators can efficiently manage products, categories, orders, inventory, customers, staff permissions, and customer inquiries.
 
-- **Framework:** [Next.js 14](https://nextjs.org/) (App Router, React 18, TypeScript)
-- **Styling:** [Tailwind CSS](https://tailwindcss.com/) (`Playfair Display` serif + `Inter` sans)
-- **Icons & Effects:** `lucide-react`, `canvas-confetti`
-- **Backend & Persistence:** Firebase (`firebase` Auth & Firestore) with local-first `localStorage` cache/fallback & live event syncing (`lola:store-updated`)
-- **Notifications / OTP:** SMS OTP verification (`/api/send-otp`, `/api/verify-otp`) via Notify.lk / Twilio / custom SMS gateway, plus `nodemailer`
+The platform is developed using **Next.js 15, TypeScript, Tailwind CSS v4, and Firebase**, with a focus on performance, scalability, security, and exceptional user experience.
 
 ---
 
-## Features
+## 🌐 Brand & Digital Presence
 
-### Storefront
-- **Home (`/`)**: Hero banner, curated category showcase, featured creations with category filter pills, brand story, social proof & live customer testimonials, and FAQ accordion.
-- **Shop & Product Details (`/shop`, `/product/[id]`)**: Category & subcategory filtering, search, sorting, in-stock filter, and multi-image product detail views.
-- **Shopping Bag & Cart (`/cart`)**: Slide-out `CartDrawer` and dedicated bag page with live free-delivery threshold meter.
-- **Customer Accounts (`/login`, `/register`, `/profile`)**: Split-screen Sign In & Create Account pages (email/password & Google OAuth) and a Customer Profile portal with Account Overview, Order History, and delivery address Settings.
-- **COD Checkout (`/checkout`, `/order-success/[id]`)**: Prompt to create an account or sign in before completing an order, Sri Lanka district-based COD delivery fee calculation, 6-digit SMS OTP verification, and confetti order receipt page.
-- **About, Contact & Policies (`/about`, `/contact`, `/policies/*`)**: Studio details, direct WhatsApp links, Contact Us inquiry form connected live to the admin panel, and Shipping / Returns / Terms / Privacy pages.
+**Business Name:** Lola Studio
 
-### Admin Operations Panel (`/admin`)
-Standalone admin portal protected by role-based access control (**Owner**, **Manager**, **Order Staff**):
-- **Dashboard (`/admin`)**: Real-time revenue, order counts, pending review alerts, low-stock monitor, quick actions, and Firestore database seeder.
-- **Order Management (`/admin/orders`)**: Search, status filter tabs (`Pending`, `Processing`, `Dispatched`, `Delivered`, `Cancelled`), status update modal, and order details.
-- **Product Catalog (`/admin/products`)**: Full CRUD for products, pricing, stock, categories, publish/featured toggles, and studio image selector.
-- **Featured Products (`/admin/featured`)**: Toggle homepage featured items.
-- **Master Data (`/admin/categories`)**: Edit category taxonomy, descriptions, subcategories, and quick-adjust low-stock SKUs.
-- **Stock & Inventory (`/admin/inventory`)**: Real-time `+` / `-` stock adjustments and low-stock alerts.
-- **Promotions & Offers (`/admin/promotions`)**: Create, edit, toggle status, and delete promo codes.
-- **Analytics (`/admin/analytics`)**: Sales performance metrics and order/category breakdowns.
-- **Testimonials (`/admin/testimonials`)**: Add, edit, delete, and publish/hide customer reviews synced live to the homepage.
-- **Delivery & Shipping (`/admin/shipping`)**: Configure Colombo, outstation COD rates, and free-delivery threshold.
-- **Audit Logs (`/admin/logs`)**: Administrative activity log view.
-- **User Management (`/admin/customers`)**: Backend Staff Profiles with 3-role RBAC permissions editor (**Owner**, **Manager**, **Order Staff**) plus Customer Accounts directory.
-- **Messages (`/admin/messages`)**: Two-panel inbox receiving live Contact Us inquiries, with status workflow, internal notes, email/WhatsApp actions, and live topbar notifications.
-- **System Settings (`/admin/settings`)**: Store name, contact info, announcement banner, COD fees, pixel IDs, and database sync.
+Connect with Lola Studio through its official social media channels:
+
+- **Facebook:** [Lola Studio](https://www.facebook.com/share/1BHPwwgVWa/)
+- **Instagram:** [@lola_studio_21](https://www.instagram.com/lola_studio_21)
+- **TikTok:** [@lolastudio21](https://www.tiktok.com/@lolastudio21)
+
+---
+
+## ✨ Key Features
+
+### 🛍️ Customer Storefront
+
+- Premium, dark-mode-first user interface.
+- Modern and responsive design for desktop, tablet, and mobile devices.
+- Smooth page transitions and scroll animations using GSAP.
+- Dynamic product listings and product detail pages.
+- Product discovery and category-based browsing.
+- Immersive shopping experience with elegant visual elements.
+
+#### 👤 Customer Account Management
+
+- Secure customer authentication using Firebase Authentication.
+- Personalized customer dashboard.
+- Manage personal information and contact details.
+- Manage customer identity (Soul Name).
+- View and track order history.
+- Monitor order progress and status.
+- Authenticated customer messaging and support inquiries.
+
+### 🛡️ Admin Dashboard
+
+A comprehensive administrative dashboard designed to simplify daily business operations.
+
+**Dashboard Management**
+- Centralized business management interface.
+- Role-based dashboard access.
+- Permission-controlled administrative modules.
+
+**Product Management**
+- Create, view, update, and delete products.
+- Manage product information and pricing.
+- Organize products into categories.
+
+**Category Management**
+- Create and manage product categories.
+- Update category information.
+- Organize storefront product collections.
+
+**Order Management**
+- View and manage customer orders.
+- Track order processing and fulfillment.
+- Update order statuses.
+- Monitor order information.
+
+**Inventory Management**
+- Monitor available stock levels.
+- Manage product inventory.
+- Keep track of stock availability.
+
+**Customer Management (CRM)**
+- View registered customers.
+- Access customer information.
+- Monitor customer order counts.
+- View total customer spending.
+- Identify repeat customers.
+
+**Customer Support Inbox**
+- Receive customer inquiries.
+- View and manage customer conversations.
+- Real-time messaging functionality.
+- Secure communication between customers and support staff.
+
+### 🔐 Role-Based Access Control (RBAC)
+
+Lola Studio implements a flexible, custom permission-based access control system.
+
+**Built-in Roles:**
+- Manager
+- Support
+- Fulfillment
+
+**Custom Roles:**
+- Create and manage custom administrative roles.
+- Assign specific permissions to individual roles.
+- Control access to administrative modules and operations.
+
+**Permission Examples:**
+- `dashboard:read`
+- `orders:write`
+- `messages:delete`
+
+Access is controlled using a permission-based authorization pattern:
+
+`hasPermission('module:action')`
+
+This ensures that each staff member can access only the functionality required for their responsibilities.
+
+### 🔒 Security
+
+- Firebase Authentication.
+- Firebase JWT token verification.
+- Custom authentication middleware.
+- Protected API routes.
+- Server-side permission validation.
+- Role-based administrative access.
+- Secure customer messaging.
+- Firebase Custom Claims for authorization.
+
+---
+
+### 🛠️ Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend Framework | Next.js 15 (App Router) |
+| Programming Language | TypeScript |
+| UI Library | React |
+| Styling | Tailwind CSS v4 |
+| Animations | GSAP |
+| Icons | Lucide React |
+| Authentication | Firebase Authentication |
+| Database | Firebase Firestore |
+| Authorization | Firebase Custom Claims |
+| Backend | Next.js API Routes |
+| Runtime | Node.js |
+| Package Manager | npm |
+| Version Control | Git & GitHub |
+
+---
+
+### 🏗️ System Architecture
+
+Lola Studio follows a modern full-stack architecture using Next.js and Firebase.
+
+**Frontend Layer**
+- Next.js App Router
+- React components
+- TypeScript
+- Tailwind CSS
+- GSAP animations
+
+**Backend Layer**
+- Next.js API Routes
+- Custom authentication middleware
+- Firebase Admin SDK
+- Permission-based authorization
+
+**Data Layer**
+- Firebase Firestore
+- Customer records
+- Product and category information
+- Orders and inventory
+- Customer messages
+- Administrative roles and permissions
+
+**Authentication & Security Layer**
+- Firebase Authentication
+- JWT verification
+- Firebase Custom Claims
+- Role-Based Access Control (RBAC)
 
 ---
 
