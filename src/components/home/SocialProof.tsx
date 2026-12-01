@@ -1,6 +1,9 @@
-import React from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Star, MessageCircle, Heart, Play, ExternalLink } from 'lucide-react';
+import { getTestimonials, ReviewItem } from '@/services/storeService';
 
 const TESTIMONIALS = [
   {
@@ -63,6 +66,34 @@ const SOCIAL_POSTS = [
 ];
 
 export default function SocialProof() {
+  const [dynamicReviews, setDynamicReviews] = useState<ReviewItem[] | null>(null);
+
+  useEffect(() => {
+    const sync = () => {
+      const all = getTestimonials();
+      setDynamicReviews(all.filter((r) => r.isPublished));
+    };
+    sync();
+    window.addEventListener('lola:store-updated', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('lola:store-updated', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const displayReviews = dynamicReviews
+    ? dynamicReviews.map((r) => ({
+        id: r.id,
+        name: r.author,
+        location: r.location,
+        source: 'Verified Review',
+        text: r.text,
+        product: r.product,
+        rating: r.rating || 5,
+      }))
+    : TESTIMONIALS;
+
   return (
     <section className="py-20 bg-[#FAF7F2] border-b border-brand-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -131,7 +162,7 @@ export default function SocialProof() {
 
         {/* Written Customer Testimonials */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {TESTIMONIALS.map((t) => (
+          {displayReviews.map((t) => (
             <div
               key={t.id}
               className="p-6 rounded-2xl bg-white border border-brand-100 shadow-soft flex flex-col justify-between"

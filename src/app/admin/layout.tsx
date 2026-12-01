@@ -6,6 +6,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { AdminRole, UserRole, canAccessRoute, getRoleLabel } from '@/lib/rbac';
+import { getOrders } from '@/services/storeService';
+import { Order } from '@/types';
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -51,31 +53,26 @@ interface AdminNotification {
   link: string;
 }
 
-/* ─────────────────────── Static Data ───────────────────────── */
-const INITIAL_NOTIFICATIONS: AdminNotification[] = [
-  {
-    id: 'notif-1',
-    title: 'New Order: LF-20261016-8622',
-    time: '16 Oct, 13:02',
-    customerName: 'wenuri',
-    details: 'LKR 16,700 • 2 item(s) • Colombo',
-    unread: true,
-    link: '/admin/orders?search=LF-20261016-8622',
-  },
-  {
-    id: 'notif-2',
-    title: 'New Order: LIL-2025-001',
-    time: '16 Oct, 10:58',
-    customerName: 'Anushka Senanayake',
-    details: 'LKR 6,150 • 1 item(s) • Colombo',
-    unread: true,
-    link: '/admin/orders?search=LIL-2025-001',
-  },
-];
+const READ_NOTIFS_KEY = 'lola_read_notif_ids';
+
+function getReadNotifIds(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(READ_NOTIFS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveReadNotifIds(ids: string[]) {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(READ_NOTIFS_KEY, JSON.stringify(ids));
+}
 
 const NAV_ITEMS: NavItem[] = [
   { name: 'Dashboard',           href: '/admin',              icon: LayoutDashboard },
-  { name: 'Order Management',    href: '/admin/orders',       icon: ShoppingBag, badge: 2 },
+  { name: 'Order Management',    href: '/admin/orders',       icon: ShoppingBag },
   { name: 'Product Catalog',     href: '/admin/products',     icon: Package },
   { name: 'Featured Products',   href: '/admin/featured',     icon: Star },
   { name: 'Master Data',         href: '/admin/categories',   icon: SlidersHorizontal },
@@ -94,11 +91,12 @@ const NAV_ITEMS: NavItem[] = [
 interface SidebarViewProps {
   currentPath: string;
   role: UserRole;
+  orderBadgeCount: number;
   onCloseMobile?: () => void;
   onLogout: () => void;
 }
 
-function SidebarView({ currentPath, role, onCloseMobile, onLogout }: SidebarViewProps) {
+function SidebarView({ currentPath, role, orderBadgeCount, onCloseMobile, onLogout }: SidebarViewProps) {
   const visibleNavItems = NAV_ITEMS.filter((item) => canAccessRoute(role, item.href));
   const roleLabel = getRoleLabel(role);
   const accessBadgeLabel =
@@ -155,13 +153,13 @@ function SidebarView({ currentPath, role, onCloseMobile, onLogout }: SidebarView
                 }`}
               />
               <span className="leading-none">{item.name}</span>
-              {item.badge && (
+              {item.href === '/admin/orders' && orderBadgeCount > 0 && (
                 <span
                   className={`ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     active ? 'bg-white/20 text-white' : 'bg-[#543c2f] text-white'
                   }`}
                 >
-                  {item.badge}
+                  {orderBadgeCount}
                 </span>
               )}
             </Link>
@@ -206,14 +204,58 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState<AdminNotification[]>(INITIAL_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<AdminNotification[]>([]);
+  const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
+  const [totalRevenue, setTotalRevenue] = useState(0);
 
   const roleDropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
 
-  const unreadCount = notifications.filter((n) => n.unread).length;
+  const unreadCount = notifications.length;
 
   useEffect(() => { setMounted(true); }, []);
+
+  useEffect(() => {
+    const syncOrdersAndNotifs = async () => {
+      const orders: Order[] = await getOrders();
+      setPendingOrdersCount(orders.filter((o) => o.status === 'Pending').length);
+      setTotalRevenue(
+        orders.reduce((sum, o) => (o.status !== 'Cancelled' ? sum + (o.total || 0) : sum), 0)
+      );
+
+      const readIds = new Set(getReadNotifIds());
+      const activeNotifs: AdminNotification[] = orders
+        .filter((o) => !readIds.has(o.id))
+        .slice(0, 10)
+        .map((o) => ({
+          id: o.id,
+          title: `New Order: ${o.orderNumber}`,
+          time: new Date(o.createdAt).toLocaleString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+          customerName: o.customer?.name || 'Customer',
+          details: `LKR ${(o.total || 0).toLocaleString()} • ${o.items?.length || 0} item(s) • ${
+            o.customer?.district || 'Sri Lanka'
+          }`,
+          unread: true,
+          link: `/admin/orders?search=${o.orderNumber}`,
+        }));
+      setNotifications(activeNotifs);
+    };
+
+    if (mounted && isAdmin) {
+      syncOrdersAndNotifs();
+    }
+    window.addEventListener('lola:store-updated', syncOrdersAndNotifs);
+    window.addEventListener('storage', syncOrdersAndNotifs);
+    return () => {
+      window.removeEventListener('lola:store-updated', syncOrdersAndNotifs);
+      window.removeEventListener('storage', syncOrdersAndNotifs);
+    };
+  }, [mounted, isAdmin, pathname]);
 
   // Close all dropdowns on outside click
   useEffect(() => {
@@ -257,17 +299,33 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const handleLogout = async () => { await logout(); router.push('/admin/login'); };
 
-  const markAllRead = () => setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
-  const dismissNotif = (id: string) => setNotifications((prev) => prev.filter((n) => n.id !== id));
-  const markRead = (id: string) =>
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, unread: false } : n)));
+  const removeNotifications = (idsToRemove: string[]) => {
+    const updatedRead = Array.from(new Set([...getReadNotifIds(), ...idsToRemove]));
+    saveReadNotifIds(updatedRead);
+    setNotifications((prev) => prev.filter((n) => !idsToRemove.includes(n.id)));
+  };
+
+  const markAllRead = () => {
+    removeNotifications(notifications.map((n) => n.id));
+  };
+  const dismissNotif = (id: string) => {
+    removeNotifications([id]);
+  };
+  const markRead = (id: string) => {
+    removeNotifications([id]);
+  };
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] flex">
 
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col w-64 bg-white border-r border-[#E8E4DC] flex-shrink-0 z-20 shadow-[1px_0_4px_rgba(0,0,0,0.02)]">
-        <SidebarView currentPath={currentPath} role={role} onLogout={handleLogout} />
+        <SidebarView
+          currentPath={currentPath}
+          role={role}
+          orderBadgeCount={pendingOrdersCount}
+          onLogout={handleLogout}
+        />
       </aside>
 
       {/* Mobile Sidebar Drawer */}
@@ -286,6 +344,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <SidebarView
               currentPath={currentPath}
               role={role}
+              orderBadgeCount={pendingOrdersCount}
               onCloseMobile={() => setSidebarOpen(false)}
               onLogout={handleLogout}
             />
@@ -318,7 +377,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {/* Revenue */}
             <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#543c2f]/10 border border-[#543c2f]/30 text-[#543c2f] text-xs font-semibold">
               <ArrowUpRight className="w-3.5 h-3.5" />
-              LKR 39,400
+              LKR {totalRevenue.toLocaleString()}
             </div>
 
             {/* Role switcher */}

@@ -1,19 +1,41 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Truck, CheckCircle2 } from 'lucide-react';
+import { getStoreSettings, saveStoreSettings } from '@/services/storeService';
+import { DEFAULT_STORE_SETTINGS } from '@/lib/initialData';
+import { StoreSettings } from '@/types';
 
 export default function DeliveryShippingPage() {
+  const [storeSettings, setStoreSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS);
   const [rates, setRates] = useState({
-    colomboFee: 350,
-    outstationFee: 450,
-    freeThreshold: 10000,
-    courierPartner: 'PromptX / Koombiyo Islandwide COD',
+    colomboFee: DEFAULT_STORE_SETTINGS.codFeeColombo,
+    outstationFee: DEFAULT_STORE_SETTINGS.codFeeOther,
+    freeThreshold: DEFAULT_STORE_SETTINGS.freeDeliveryThreshold,
   });
   const [saved, setSaved] = useState(false);
 
-  const handleSave = (e: React.FormEvent) => {
+  useEffect(() => {
+    getStoreSettings().then((s) => {
+      setStoreSettings(s);
+      setRates({
+        colomboFee: s.codFeeColombo,
+        outstationFee: s.codFeeOther,
+        freeThreshold: s.freeDeliveryThreshold,
+      });
+    });
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const updated: StoreSettings = {
+      ...storeSettings,
+      codFeeColombo: Number(rates.colomboFee),
+      codFeeOther: Number(rates.outstationFee),
+      freeDeliveryThreshold: Number(rates.freeThreshold),
+    };
+    await saveStoreSettings(updated);
+    setStoreSettings(updated);
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
   };
@@ -100,22 +122,19 @@ export default function DeliveryShippingPage() {
           <h2 className="font-serif text-base font-bold text-[#22201E] border-b border-[#E8E4DC] pb-3">
             Workshop Logistics &amp; Packaging
           </h2>
-
-          <div className="space-y-3 text-xs text-[#22201E]">
-            <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8E4DC]/60 space-y-1">
-              <p className="font-bold text-[#22201E]">Workshop Dispatch Point</p>
-              <p className="text-[11px] text-[#6E6B65]">Negombo, Sri Lanka (Daily courier dispatches at 3:00 PM)</p>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8E4DC]/60 space-y-1">
-              <p className="font-bold text-[#22201E]">Safe Transit Packaging</p>
-              <p className="text-[11px] text-[#6E6B65]">Multi-layer shock-proof mineral wrap &amp; branded rigid box protecting fine stone details.</p>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8E4DC]/60 space-y-1">
-              <p className="font-bold text-[#22201E]">Doorstep Inspection</p>
-              <p className="text-[11px] text-[#6E6B65]">Customers inspect handcrafted items upon arrival before paying Cash on Delivery.</p>
-            </div>
+          <div className="space-y-3 text-xs text-[#22201E] leading-relaxed">
+            <p>
+              <span className="font-bold text-[#22201E]">Dispatch Origin:</span> Lola Studio Workshop, Negombo, Western Province
+            </p>
+            <p>
+              <span className="font-bold text-[#22201E]">Courier Turnaround:</span> 1–2 business days for Colombo &amp; Gampaha; 2–4 business days outstation.
+            </p>
+            <p>
+              <span className="font-bold text-[#22201E]">Protection Protocol:</span> Multi-layer biodegradable honeycomb wrap &amp; shock-proof double carton.
+            </p>
+            <p>
+              <span className="font-bold text-[#22201E]">Hotline for Delivery Updates:</span> 075 148 3613 (WhatsApp Direct)
+            </p>
           </div>
         </div>
       </div>

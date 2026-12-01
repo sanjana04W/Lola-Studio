@@ -22,8 +22,8 @@ export default function FeaturedProductsPage() {
 
   const toggleFeatured = async (product: Product) => {
     const updated = { ...product, isFeatured: !product.isFeatured };
+    setProducts((prev) => prev.map((p) => (p.id === product.id ? updated : p)));
     await saveProduct(updated);
-    setProducts(products.map((p) => (p.id === product.id ? updated : p)));
   };
 
   const featuredItems = products.filter((p) => p.isFeatured);

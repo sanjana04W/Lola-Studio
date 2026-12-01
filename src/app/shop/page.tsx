@@ -32,6 +32,12 @@ function ShopContent() {
       setCategories(cats);
     }
     loadData();
+    window.addEventListener('lola:store-updated', loadData);
+    window.addEventListener('storage', loadData);
+    return () => {
+      window.removeEventListener('lola:store-updated', loadData);
+      window.removeEventListener('storage', loadData);
+    };
   }, []);
 
   useEffect(() => {

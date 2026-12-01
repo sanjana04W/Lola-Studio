@@ -1,17 +1,33 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Product } from '@/types';
+import { getProducts } from '@/services/storeService';
 import ProductCard from '../product/ProductCard';
 
 interface FeaturedProductsProps {
   products: Product[];
 }
 
-export default function FeaturedProducts({ products }: FeaturedProductsProps) {
+export default function FeaturedProducts({ products: initialProducts }: FeaturedProductsProps) {
+  const [products, setProducts] = useState<Product[]>(initialProducts);
   const [activeTab, setActiveTab] = useState<'all' | 'spiritual-zen' | 'home-decor' | 'gift-sets'>('all');
+
+  useEffect(() => {
+    const sync = async () => {
+      const fresh = await getProducts(true);
+      setProducts(fresh);
+    };
+    sync();
+    window.addEventListener('lola:store-updated', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('lola:store-updated', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
   const filtered = products.filter((p) => {
     if (activeTab === 'all') return true;

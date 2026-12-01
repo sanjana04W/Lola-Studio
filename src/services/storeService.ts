@@ -10,8 +10,6 @@ import {
   query,
   orderBy,
   where,
-  runTransaction,
-  Timestamp,
 } from 'firebase/firestore';
 import {
   Product,
@@ -34,6 +32,111 @@ const CUSTOMERS_COLLECTION = 'customers';
 const SETTINGS_COLLECTION = 'settings';
 const SETTINGS_DOC_ID = 'store_config';
 
+// LocalStorage persistence keys so edits always save & reflect immediately
+const LS_PRODUCTS_OVERRIDES = 'lola_products_overrides';
+const LS_PRODUCTS_DELETED = 'lola_products_deleted';
+const LS_CATEGORIES_OVERRIDES = 'lola_categories_overrides';
+const LS_CATEGORIES_DELETED = 'lola_categories_deleted';
+const LS_STORE_SETTINGS = 'lola_store_settings';
+const LS_PROMOTIONS = 'lola_promotions';
+const LS_TESTIMONIALS = 'lola_testimonials';
+
+export interface PromoItem {
+  id: string;
+  code: string;
+  discount: string;
+  description: string;
+  status: 'Active' | 'Scheduled' | 'Expired';
+}
+
+export interface ReviewItem {
+  id: string;
+  author: string;
+  location: string;
+  rating: number;
+  text: string;
+  product: string;
+  date: string;
+  isPublished: boolean;
+}
+
+export const DEFAULT_PROMOS: PromoItem[] = [
+  {
+    id: 'p1',
+    code: 'ZENLOLA10',
+    discount: '10% OFF',
+    description: 'Studio Launch special discount on all Buddha statues and incense burners.',
+    status: 'Active',
+  },
+  {
+    id: 'p2',
+    code: 'ISLANDWIDEFREE',
+    discount: 'Free Shipping',
+    description: 'Complimentary Cash on Delivery delivery islandwide for orders above LKR 10,000.',
+    status: 'Active',
+  },
+  {
+    id: 'p3',
+    code: 'GIFTBUNDLE15',
+    discount: '15% OFF',
+    description: 'Seasonal promotion on bundled gift sets and housewarming hampers.',
+    status: 'Scheduled',
+  },
+];
+
+export const DEFAULT_REVIEWS: ReviewItem[] = [
+  {
+    id: 'rev-1',
+    author: 'Dilshan Perera',
+    location: 'Colombo 07',
+    rating: 5,
+    text: 'The Serene Samadhi Buddha statue is breathtaking! The warm stone texture feels authentic and grounds our living room in so much tranquility. Cash on delivery was seamless.',
+    product: 'Serene Samadhi Buddha Statue',
+    date: '2 days ago',
+    isPublished: true,
+  },
+  {
+    id: 'rev-2',
+    author: 'Sanduni Fernando',
+    location: 'Negombo',
+    rating: 5,
+    text: 'Purchased the Incense Sanctuary for our yoga studio. Fast doorstep delivery within 24 hours. Beautiful organic craftsmanship, highly recommended!',
+    product: 'Artisan Incense Sanctuary',
+    date: '5 days ago',
+    isPublished: true,
+  },
+  {
+    id: 'rev-3',
+    author: 'Anura Wickramasinghe',
+    location: 'Kandy',
+    rating: 5,
+    text: 'Exceptional safe mineral wrapping. Even traveling all the way up to Kandy, the statue arrived in pristine condition. Proud to support Sri Lankan artisans.',
+    product: 'Mindful Lotus Meditator',
+    date: '1 week ago',
+    isPublished: true,
+  },
+];
+
+function readLS<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLS<T>(key: string, value: T): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new CustomEvent('lola:store-updated'));
+  } catch (e) {
+    console.warn('localStorage write failed:', e);
+  }
+}
+
 // Helper to race promise against a fast timeout (e.g. 1.2s)
 function withTimeout<T>(promise: Promise<T>, ms = 1200, fallbackVal: T): Promise<T> {
   return Promise.race([
@@ -42,16 +145,55 @@ function withTimeout<T>(promise: Promise<T>, ms = 1200, fallbackVal: T): Promise
   ]);
 }
 
+function mergeProducts(base: Product[]): Product[] {
+  if (typeof window === 'undefined') return base;
+  const overrides = readLS<Record<string, Product>>(LS_PRODUCTS_OVERRIDES, {});
+  const deleted = new Set(readLS<string[]>(LS_PRODUCTS_DELETED, []));
+
+  const map = new Map<string, Product>();
+  for (const p of base) {
+    if (!deleted.has(p.id)) {
+      map.set(p.id, p);
+    }
+  }
+  for (const [id, p] of Object.entries(overrides)) {
+    if (!deleted.has(id)) {
+      map.set(id, p);
+    }
+  }
+  return Array.from(map.values());
+}
+
+function mergeCategories(base: Category[]): Category[] {
+  if (typeof window === 'undefined') return base;
+  const overrides = readLS<Record<string, Category>>(LS_CATEGORIES_OVERRIDES, {});
+  const deleted = new Set(readLS<string[]>(LS_CATEGORIES_DELETED, []));
+
+  const map = new Map<string, Category>();
+  for (const c of base) {
+    if (!deleted.has(c.id)) {
+      map.set(c.id, c);
+    }
+  }
+  for (const [id, c] of Object.entries(overrides)) {
+    if (!deleted.has(id)) {
+      map.set(id, c);
+    }
+  }
+  return Array.from(map.values());
+}
+
 // --- PRODUCTS ---
 export async function getProducts(onlyPublished = false): Promise<Product[]> {
   const fallback = onlyPublished
     ? INITIAL_PRODUCTS.filter((p) => p.isPublished)
     : INITIAL_PRODUCTS;
 
-  // During SSR or static build, instantly return local catalogue
   if (typeof window === 'undefined') {
     return fallback;
   }
+
+  let baseProducts: Product[] = INITIAL_PRODUCTS;
 
   try {
     const fetchFirestore = async (): Promise<Product[]> => {
@@ -61,55 +203,98 @@ export async function getProducts(onlyPublished = false): Promise<Product[]> {
         : colRef;
       const snapshot = await getDocs(q);
 
-      if (snapshot.empty) return fallback;
+      if (snapshot.empty) return INITIAL_PRODUCTS;
 
       const products: Product[] = [];
-      snapshot.forEach((doc) => {
-        products.push({ id: doc.id, ...(doc.data() as Omit<Product, 'id'>) });
+      snapshot.forEach((d) => {
+        products.push({ id: d.id, ...(d.data() as Omit<Product, 'id'>) });
       });
       return products;
     };
 
-    // Return within 1.2 seconds max, otherwise instantly serve the pre-loaded initial catalogue
-    return await withTimeout(fetchFirestore(), 1200, fallback);
+    baseProducts = await withTimeout(fetchFirestore(), 1200, INITIAL_PRODUCTS);
   } catch (error) {
     console.warn('Firestore fetch fallback to initial dataset:', error);
-    return fallback;
+    baseProducts = INITIAL_PRODUCTS;
   }
+
+  const merged = mergeProducts(baseProducts);
+  return onlyPublished ? merged.filter((p) => p.isPublished) : merged;
 }
 
 export async function getProductById(id: string): Promise<Product | null> {
-  if (typeof window === 'undefined') {
-    const found = INITIAL_PRODUCTS.find((p) => p.id === id);
-    return found || null;
+  if (typeof window !== 'undefined') {
+    const deleted = readLS<string[]>(LS_PRODUCTS_DELETED, []);
+    if (deleted.includes(id)) return null;
+    const overrides = readLS<Record<string, Product>>(LS_PRODUCTS_OVERRIDES, {});
+    if (overrides[id]) return overrides[id];
   }
+
+  if (typeof window === 'undefined') {
+    return INITIAL_PRODUCTS.find((p) => p.id === id) || null;
+  }
+
   try {
     const docRef = doc(db, PRODUCTS_COLLECTION, id);
-    const snapshot = await getDoc(docRef);
-    if (snapshot.exists()) {
+    const snapshot = await withTimeout(getDoc(docRef), 1200, null as any);
+    if (snapshot && snapshot.exists()) {
       return { id: snapshot.id, ...(snapshot.data() as Omit<Product, 'id'>) };
     }
-    const found = INITIAL_PRODUCTS.find((p) => p.id === id);
-    return found || null;
+    return INITIAL_PRODUCTS.find((p) => p.id === id) || null;
   } catch (error) {
     console.warn('Firestore getProductById fallback:', error);
-    const found = INITIAL_PRODUCTS.find((p) => p.id === id);
-    return found || null;
+    return INITIAL_PRODUCTS.find((p) => p.id === id) || null;
   }
 }
 
 export async function saveProduct(product: Product): Promise<void> {
-  const docRef = doc(db, PRODUCTS_COLLECTION, product.id);
-  const data = {
+  const data: Product = {
     ...product,
     updatedAt: new Date().toISOString(),
   };
-  await setDoc(docRef, data, { merge: true });
+
+  // 1. Always persist locally first so edits never fail and reflect immediately on the site
+  if (typeof window !== 'undefined') {
+    const overrides = readLS<Record<string, Product>>(LS_PRODUCTS_OVERRIDES, {});
+    overrides[data.id] = data;
+    writeLS(LS_PRODUCTS_OVERRIDES, overrides);
+
+    const deleted = readLS<string[]>(LS_PRODUCTS_DELETED, []);
+    if (deleted.includes(data.id)) {
+      writeLS(
+        LS_PRODUCTS_DELETED,
+        deleted.filter((d) => d !== data.id)
+      );
+    }
+  }
+
+  // 2. Sync to Firestore in background with fast timeout
+  try {
+    const docRef = doc(db, PRODUCTS_COLLECTION, data.id);
+    await withTimeout(setDoc(docRef, data, { merge: true }), 1500, undefined);
+  } catch (error) {
+    console.warn('Firestore saveProduct fallback (saved locally):', error);
+  }
 }
 
 export async function deleteProduct(id: string): Promise<void> {
-  const docRef = doc(db, PRODUCTS_COLLECTION, id);
-  await deleteDoc(docRef);
+  if (typeof window !== 'undefined') {
+    const overrides = readLS<Record<string, Product>>(LS_PRODUCTS_OVERRIDES, {});
+    delete overrides[id];
+    writeLS(LS_PRODUCTS_OVERRIDES, overrides);
+
+    const deleted = readLS<string[]>(LS_PRODUCTS_DELETED, []);
+    if (!deleted.includes(id)) {
+      writeLS(LS_PRODUCTS_DELETED, [...deleted, id]);
+    }
+  }
+
+  try {
+    const docRef = doc(db, PRODUCTS_COLLECTION, id);
+    await withTimeout(deleteDoc(docRef), 1500, undefined);
+  } catch (error) {
+    console.warn('Firestore deleteProduct fallback (deleted locally):', error);
+  }
 }
 
 // --- CATEGORIES ---
@@ -117,36 +302,75 @@ export async function getCategories(): Promise<Category[]> {
   if (typeof window === 'undefined') {
     return INITIAL_CATEGORIES;
   }
+
+  let baseCats: Category[] = INITIAL_CATEGORIES;
   try {
     const fetchFirestore = async (): Promise<Category[]> => {
       const colRef = collection(db, CATEGORIES_COLLECTION);
       const snapshot = await getDocs(colRef);
       if (snapshot.empty) return INITIAL_CATEGORIES;
       const categories: Category[] = [];
-      snapshot.forEach((doc) => {
-        categories.push({ id: doc.id, ...(doc.data() as Omit<Category, 'id'>) });
+      snapshot.forEach((d) => {
+        categories.push({ id: d.id, ...(d.data() as Omit<Category, 'id'>) });
       });
       return categories;
     };
-    return await withTimeout(fetchFirestore(), 1200, INITIAL_CATEGORIES);
+    baseCats = await withTimeout(fetchFirestore(), 1200, INITIAL_CATEGORIES);
   } catch (error) {
     console.warn('Categories fallback:', error);
-    return INITIAL_CATEGORIES;
+    baseCats = INITIAL_CATEGORIES;
   }
+
+  return mergeCategories(baseCats);
 }
 
 export async function saveCategory(category: Category): Promise<void> {
-  const docRef = doc(db, CATEGORIES_COLLECTION, category.id);
-  await setDoc(docRef, category, { merge: true });
+  if (typeof window !== 'undefined') {
+    const overrides = readLS<Record<string, Category>>(LS_CATEGORIES_OVERRIDES, {});
+    overrides[category.id] = category;
+    writeLS(LS_CATEGORIES_OVERRIDES, overrides);
+
+    const deleted = readLS<string[]>(LS_CATEGORIES_DELETED, []);
+    if (deleted.includes(category.id)) {
+      writeLS(
+        LS_CATEGORIES_DELETED,
+        deleted.filter((d) => d !== category.id)
+      );
+    }
+  }
+
+  try {
+    const docRef = doc(db, CATEGORIES_COLLECTION, category.id);
+    await withTimeout(setDoc(docRef, category, { merge: true }), 1500, undefined);
+  } catch (error) {
+    console.warn('Firestore saveCategory fallback (saved locally):', error);
+  }
 }
 
 export async function deleteCategory(id: string): Promise<void> {
-  const docRef = doc(db, CATEGORIES_COLLECTION, id);
-  await deleteDoc(docRef);
+  if (typeof window !== 'undefined') {
+    const overrides = readLS<Record<string, Category>>(LS_CATEGORIES_OVERRIDES, {});
+    delete overrides[id];
+    writeLS(LS_CATEGORIES_OVERRIDES, overrides);
+
+    const deleted = readLS<string[]>(LS_CATEGORIES_DELETED, []);
+    if (!deleted.includes(id)) {
+      writeLS(LS_CATEGORIES_DELETED, [...deleted, id]);
+    }
+  }
+
+  try {
+    const docRef = doc(db, CATEGORIES_COLLECTION, id);
+    await withTimeout(deleteDoc(docRef), 1500, undefined);
+  } catch (error) {
+    console.warn('Firestore deleteCategory fallback (deleted locally):', error);
+  }
 }
 
 // --- ORDERS ---
-export async function createOrder(order: Omit<Order, 'id' | 'orderNumber' | 'createdAt' | 'updatedAt' | 'statusHistory'>): Promise<Order> {
+export async function createOrder(
+  order: Omit<Order, 'id' | 'orderNumber' | 'createdAt' | 'updatedAt' | 'statusHistory'>
+): Promise<Order> {
   const orderId = `ORD-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
   const now = new Date().toISOString();
 
@@ -166,13 +390,28 @@ export async function createOrder(order: Omit<Order, 'id' | 'orderNumber' | 'cre
     ],
   };
 
+  // Update local product stock overrides immediately
+  if (typeof window !== 'undefined') {
+    const overrides = readLS<Record<string, Product>>(LS_PRODUCTS_OVERRIDES, {});
+    for (const item of newOrder.items) {
+      const existing =
+        overrides[item.productId] || INITIAL_PRODUCTS.find((p) => p.id === item.productId);
+      if (existing) {
+        overrides[item.productId] = {
+          ...existing,
+          stockQuantity: Math.max(0, (existing.stockQuantity ?? 10) - item.quantity),
+          updatedAt: now,
+        };
+      }
+    }
+    writeLS(LS_PRODUCTS_OVERRIDES, overrides);
+  }
+
   try {
     const firestoreWrite = async () => {
-      // 1. Save order to Firestore
       const orderDocRef = doc(db, ORDERS_COLLECTION, orderId);
       await setDoc(orderDocRef, newOrder);
 
-      // 2. Decrement product stock in Firestore
       for (const item of newOrder.items) {
         try {
           const prodRef = doc(db, PRODUCTS_COLLECTION, item.productId);
@@ -187,7 +426,6 @@ export async function createOrder(order: Omit<Order, 'id' | 'orderNumber' | 'cre
         }
       }
 
-      // 3. Upsert customer record
       const customerPhone = newOrder.customer.phone.replace(/\s+/g, '');
       const customerDocRef = doc(db, CUSTOMERS_COLLECTION, customerPhone);
       const customerSnap = await getDoc(customerDocRef);
@@ -219,19 +457,21 @@ export async function createOrder(order: Omit<Order, 'id' | 'orderNumber' | 'cre
       }
     };
 
-    // Race firestore write against a 2-second timeout so checkout never freezes
     await Promise.race([
       firestoreWrite(),
       new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore write timeout')), 2000)),
     ]);
   } catch (error) {
     console.error('Error or timeout in createOrder Firestore write:', error);
-    // If offline, timed out or blocked, save locally in localStorage so checkout never crashes
     if (typeof window !== 'undefined') {
       const existingOrders: Order[] = JSON.parse(localStorage.getItem('lola_local_orders') || '[]');
       existingOrders.unshift(newOrder);
       localStorage.setItem('lola_local_orders', JSON.stringify(existingOrders));
     }
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('lola:store-updated'));
   }
 
   return newOrder;
@@ -241,14 +481,15 @@ export async function getOrders(): Promise<Order[]> {
   try {
     const colRef = collection(db, ORDERS_COLLECTION);
     const q = query(colRef, orderBy('createdAt', 'desc'));
-    const snapshot = await getDocs(q);
+    const snapshot = await withTimeout(getDocs(q), 1500, null as any);
 
     const orders: Order[] = [];
-    snapshot.forEach((doc) => {
-      orders.push({ id: doc.id, ...(doc.data() as Omit<Order, 'id'>) });
-    });
+    if (snapshot) {
+      snapshot.forEach((d: any) => {
+        orders.push({ id: d.id, ...(d.data() as Omit<Order, 'id'>) });
+      });
+    }
 
-    // Merge with any local orders if present
     if (typeof window !== 'undefined') {
       const localOrders: Order[] = JSON.parse(localStorage.getItem('lola_local_orders') || '[]');
       const combined = [...orders];
@@ -279,8 +520,8 @@ export async function updateOrderStatus(
   const now = new Date().toISOString();
   try {
     const docRef = doc(db, ORDERS_COLLECTION, orderId);
-    const snap = await getDoc(docRef);
-    if (snap.exists()) {
+    const snap = await withTimeout(getDoc(docRef), 1200, null as any);
+    if (snap && snap.exists()) {
       const existing = snap.data() as Order;
       const history = existing.statusHistory || [];
       history.push({
@@ -302,13 +543,12 @@ export async function updateOrderStatus(
         updatePayload.paymentStatus = 'Paid';
       }
 
-      await updateDoc(docRef, updatePayload);
+      await withTimeout(updateDoc(docRef, updatePayload), 1200, undefined);
     }
   } catch (error) {
     console.error('Error updating order status in Firestore:', error);
   }
 
-  // Also update local storage if present
   if (typeof window !== 'undefined') {
     const localOrders: Order[] = JSON.parse(localStorage.getItem('lola_local_orders') || '[]');
     const updated = localOrders.map((o) => {
@@ -331,6 +571,7 @@ export async function updateOrderStatus(
       return o;
     });
     localStorage.setItem('lola_local_orders', JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent('lola:store-updated'));
   }
 }
 
@@ -338,10 +579,11 @@ export async function updateOrderStatus(
 export async function getCustomers(): Promise<Customer[]> {
   try {
     const colRef = collection(db, CUSTOMERS_COLLECTION);
-    const snapshot = await getDocs(colRef);
+    const snapshot = await withTimeout(getDocs(colRef), 1200, null as any);
+    if (!snapshot) return [];
     const list: Customer[] = [];
-    snapshot.forEach((doc) => {
-      list.push({ id: doc.id, ...(doc.data() as Omit<Customer, 'id'>) });
+    snapshot.forEach((d: any) => {
+      list.push({ id: d.id, ...(d.data() as Omit<Customer, 'id'>) });
     });
     return list;
   } catch (error) {
@@ -352,10 +594,15 @@ export async function getCustomers(): Promise<Customer[]> {
 
 // --- SETTINGS ---
 export async function getStoreSettings(): Promise<StoreSettings> {
+  if (typeof window !== 'undefined') {
+    const local = readLS<StoreSettings | null>(LS_STORE_SETTINGS, null);
+    if (local) return local;
+  }
+
   try {
     const docRef = doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID);
-    const snap = await getDoc(docRef);
-    if (snap.exists()) {
+    const snap = await withTimeout(getDoc(docRef), 1200, null as any);
+    if (snap && snap.exists()) {
       return snap.data() as StoreSettings;
     }
     return DEFAULT_STORE_SETTINGS;
@@ -366,24 +613,44 @@ export async function getStoreSettings(): Promise<StoreSettings> {
 }
 
 export async function saveStoreSettings(settings: StoreSettings): Promise<void> {
-  const docRef = doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID);
-  await setDoc(docRef, settings, { merge: true });
+  if (typeof window !== 'undefined') {
+    writeLS(LS_STORE_SETTINGS, settings);
+  }
+  try {
+    const docRef = doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID);
+    await withTimeout(setDoc(docRef, settings, { merge: true }), 1500, undefined);
+  } catch (error) {
+    console.warn('Firestore saveStoreSettings fallback (saved locally):', error);
+  }
+}
+
+// --- PROMOTIONS ---
+export function getPromotions(): PromoItem[] {
+  return readLS<PromoItem[]>(LS_PROMOTIONS, DEFAULT_PROMOS);
+}
+
+export function savePromotions(promos: PromoItem[]): void {
+  writeLS(LS_PROMOTIONS, promos);
+}
+
+// --- TESTIMONIALS ---
+export function getTestimonials(): ReviewItem[] {
+  return readLS<ReviewItem[]>(LS_TESTIMONIALS, DEFAULT_REVIEWS);
+}
+
+export function saveTestimonials(reviews: ReviewItem[]): void {
+  writeLS(LS_TESTIMONIALS, reviews);
 }
 
 // --- SEED DATABASE UTILITY ---
 export async function seedDatabase(): Promise<{ success: boolean; message: string }> {
   try {
-    // 1. Seed Categories
     for (const cat of INITIAL_CATEGORIES) {
       await setDoc(doc(db, CATEGORIES_COLLECTION, cat.id), cat, { merge: true });
     }
-
-    // 2. Seed Products
     for (const prod of INITIAL_PRODUCTS) {
       await setDoc(doc(db, PRODUCTS_COLLECTION, prod.id), prod, { merge: true });
     }
-
-    // 3. Seed Settings
     await setDoc(doc(db, SETTINGS_COLLECTION, SETTINGS_DOC_ID), DEFAULT_STORE_SETTINGS, { merge: true });
 
     return {

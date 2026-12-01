@@ -51,6 +51,12 @@ export default function ProductDetailPage() {
       setLoading(false);
     }
     load();
+    window.addEventListener('lola:store-updated', load);
+    window.addEventListener('storage', load);
+    return () => {
+      window.removeEventListener('lola:store-updated', load);
+      window.removeEventListener('storage', load);
+    };
   }, [productId]);
 
   if (loading) {

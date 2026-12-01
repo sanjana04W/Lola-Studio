@@ -7,6 +7,8 @@ import { usePathname, useSearchParams, useRouter } from 'next/navigation';
 import { ShoppingBag, Search, Menu, X, Phone, Sparkles, MapPin, User, ChevronDown, LogOut } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { getStoreSettings } from '@/services/storeService';
+import { DEFAULT_STORE_SETTINGS } from '@/lib/initialData';
 
 // Navigation links config
 const NAV_LINKS = [
@@ -122,17 +124,34 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [storePhone, setStorePhone] = useState(DEFAULT_STORE_SETTINGS.phone);
+  const [announcementText, setAnnouncementText] = useState(
+    'Islandwide Cash on Delivery (COD) Available | Handcrafted in Negombo, Sri Lanka'
+  );
   const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
+    const syncSettings = () => {
+      getStoreSettings().then((s) => {
+        if (s.phone) setStorePhone(s.phone);
+        if (s.announcementText) setAnnouncementText(s.announcementText);
+      });
+    };
+    syncSettings();
+    window.addEventListener('lola:store-updated', syncSettings);
+    window.addEventListener('storage', syncSettings);
     function handleOutside(e: MouseEvent) {
       if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
         setAccountMenuOpen(false);
       }
     }
     document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    return () => {
+      window.removeEventListener('lola:store-updated', syncSettings);
+      window.removeEventListener('storage', syncSettings);
+      document.removeEventListener('mousedown', handleOutside);
+    };
   }, []);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -147,10 +166,10 @@ export default function Navbar() {
       {/* Top Notification Announcement Bar */}
       <div className="bg-[#22201E] text-[#F7F4EE] text-[11px] py-2 px-4 text-center font-medium tracking-wide flex items-center justify-center gap-2">
         <Sparkles className="w-3.5 h-3.5 text-[#e7d8c3] animate-pulse" />
-        <span>Islandwide Cash on Delivery (COD) Available | Handcrafted in Negombo, Sri Lanka</span>
+        <span>{announcementText}</span>
         <span className="hidden sm:inline-block text-[#6E6B65]">•</span>
         <span className="hidden sm:inline-flex items-center gap-1 text-[#e7d8c3]">
-          <Phone className="w-3 h-3" /> 075 148 3613
+          <Phone className="w-3 h-3" /> {storePhone}
         </span>
       </div>
 

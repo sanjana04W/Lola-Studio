@@ -1,10 +1,30 @@
-import React from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { INITIAL_CATEGORIES } from '@/lib/initialData';
+import { getCategories } from '@/services/storeService';
+import { Category } from '@/types';
 
 export default function CategoryShowcase() {
+  const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
+
+  useEffect(() => {
+    const sync = async () => {
+      const cats = await getCategories();
+      if (cats.length > 0) setCategories(cats);
+    };
+    sync();
+    window.addEventListener('lola:store-updated', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('lola:store-updated', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
   return (
     <section className="py-16 sm:py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -27,7 +47,7 @@ export default function CategoryShowcase() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {INITIAL_CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <Link
               key={cat.id}
               href={`/shop?category=${cat.slug}`}

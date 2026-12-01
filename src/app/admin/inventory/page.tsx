@@ -22,8 +22,8 @@ export default function StockInventoryPage() {
   const adjustStock = async (product: Product, delta: number) => {
     const newQty = Math.max(0, product.stockQuantity + delta);
     const updated = { ...product, stockQuantity: newQty };
+    setProducts((prev) => prev.map((p) => (p.id === product.id ? updated : p)));
     await saveProduct(updated);
-    setProducts(products.map((p) => (p.id === product.id ? updated : p)));
   };
 
   const lowStock = products.filter((p) => p.stockQuantity <= 3);

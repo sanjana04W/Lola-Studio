@@ -1,15 +1,29 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCart } from '@/context/CartContext';
+import { getStoreSettings } from '@/services/storeService';
+import { DEFAULT_STORE_SETTINGS } from '@/lib/initialData';
 import { Trash2, Plus, Minus, ArrowRight, ShieldCheck, ShoppingBag, ArrowLeft, Truck } from 'lucide-react';
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, subtotal, totalItems } = useCart();
+  const [freeThreshold, setFreeThreshold] = useState(DEFAULT_STORE_SETTINGS.freeDeliveryThreshold);
 
-  const FREE_SHIPPING_THRESHOLD = 10000;
+  useEffect(() => {
+    const sync = () => getStoreSettings().then((s) => setFreeThreshold(s.freeDeliveryThreshold ?? 10000));
+    sync();
+    window.addEventListener('lola:store-updated', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('lola:store-updated', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const FREE_SHIPPING_THRESHOLD = freeThreshold;
   const progressToFreeShipping = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
   const amountNeeded = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
 

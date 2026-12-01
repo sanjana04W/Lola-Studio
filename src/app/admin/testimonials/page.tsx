@@ -1,61 +1,97 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Quote, Star } from 'lucide-react';
-
-interface Review {
-  id: string;
-  author: string;
-  location: string;
-  rating: number;
-  text: string;
-  product: string;
-  date: string;
-  isPublished: boolean;
-}
+import React, { useState, useEffect } from 'react';
+import { Quote, Star, Plus, Pencil, Trash2, X, CheckCircle2 } from 'lucide-react';
+import { getTestimonials, saveTestimonials, ReviewItem } from '@/services/storeService';
 
 export default function TestimonialsPage() {
-  const [reviews, setReviews] = useState<Review[]>([
-    {
-      id: 'rev-1',
-      author: 'Dilshan Perera',
-      location: 'Colombo 07',
-      rating: 5,
-      text: 'The Serene Samadhi Buddha statue is breathtaking! The warm stone texture feels authentic and grounds our living room in so much tranquility. Cash on delivery was seamless.',
-      product: 'Serene Samadhi Buddha Statue',
-      date: '2 days ago',
-      isPublished: true,
-    },
-    {
-      id: 'rev-2',
-      author: 'Sanduni Fernando',
-      location: 'Negombo',
-      rating: 5,
-      text: 'Purchased the Incense Sanctuary for our yoga studio. Fast doorstep delivery within 24 hours. Beautiful organic craftsmanship, highly recommended!',
-      product: 'Artisan Incense Sanctuary',
-      date: '5 days ago',
-      isPublished: true,
-    },
-    {
-      id: 'rev-3',
-      author: 'Anura Wickramasinghe',
-      location: 'Kandy',
-      rating: 5,
-      text: 'Exceptional safe mineral wrapping. Even traveling all the way up to Kandy, the statue arrived in pristine condition. Proud to support Sri Lankan artisans.',
-      product: 'Mindful Lotus Meditator',
-      date: '1 week ago',
-      isPublished: true,
-    },
-  ]);
+  const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<ReviewItem | null>(null);
+  const [savedBanner, setSavedBanner] = useState('');
+  const [form, setForm] = useState<Omit<ReviewItem, 'id'>>({
+    author: '',
+    location: '',
+    rating: 5,
+    text: '',
+    product: '',
+    date: 'Just now',
+    isPublished: true,
+  });
+
+  useEffect(() => {
+    setReviews(getTestimonials());
+  }, []);
+
+  const persist = (next: ReviewItem[], msg: string) => {
+    setReviews(next);
+    saveTestimonials(next);
+    setSavedBanner(msg);
+    setTimeout(() => setSavedBanner(''), 2500);
+  };
 
   const togglePublish = (id: string) => {
-    setReviews(reviews.map((r) => (r.id === id ? { ...r, isPublished: !r.isPublished } : r)));
+    const next = reviews.map((r) => (r.id === id ? { ...r, isPublished: !r.isPublished } : r));
+    persist(next, 'Testimonial visibility updated on the website.');
+  };
+
+  const openNew = () => {
+    setEditing(null);
+    setForm({
+      author: '',
+      location: 'Colombo',
+      rating: 5,
+      text: '',
+      product: '',
+      date: 'Today',
+      isPublished: true,
+    });
+    setModalOpen(true);
+  };
+
+  const openEdit = (rev: ReviewItem) => {
+    setEditing(rev);
+    setForm({
+      author: rev.author,
+      location: rev.location,
+      rating: rev.rating,
+      text: rev.text,
+      product: rev.product,
+      date: rev.date,
+      isPublished: rev.isPublished,
+    });
+    setModalOpen(true);
+  };
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.author.trim() || !form.text.trim()) return;
+
+    if (editing) {
+      const next = reviews.map((r) => (r.id === editing.id ? { ...r, ...form } : r));
+      persist(next, `Updated review from ${form.author} (live on website).`);
+    } else {
+      const created: ReviewItem = {
+        id: `rev-${Date.now()}`,
+        ...form,
+      };
+      persist([created, ...reviews], `Added review from ${created.author} (live on website).`);
+    }
+    setModalOpen(false);
+  };
+
+  const handleDelete = (rev: ReviewItem) => {
+    if (!confirm(`Delete review from "${rev.author}"?`)) return;
+    persist(
+      reviews.filter((r) => r.id !== rev.id),
+      `Removed review from ${rev.author}.`
+    );
   };
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-[#F4EDE1] border border-[#543c2f]/40 flex items-center justify-center text-[#543c2f] shadow-sm">
             <Quote className="w-5 h-5" />
@@ -70,10 +106,26 @@ export default function TestimonialsPage() {
           </div>
         </div>
 
-        <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F4EDE1] text-[#543c2f] border border-[#543c2f]/40">
-          {reviews.length} Verified Reviews
-        </span>
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#F4EDE1] text-[#543c2f] border border-[#543c2f]/40">
+            {reviews.filter((r) => r.isPublished).length} Published / {reviews.length} Total
+          </span>
+          <button
+            onClick={openNew}
+            className="px-4 py-2 rounded-xl bg-[#543c2f] hover:bg-[#674937] text-white text-xs font-bold flex items-center gap-1.5 shadow-soft"
+          >
+            <Plus className="w-4 h-4" />
+            Add Review
+          </button>
+        </div>
       </div>
+
+      {savedBanner && (
+        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+          {savedBanner}
+        </div>
+      )}
 
       {/* Reviews Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -92,36 +144,154 @@ export default function TestimonialsPage() {
                 <span className="text-[10px] text-[#6E6B65]">{rev.date}</span>
               </div>
 
-              <p className="text-xs text-[#22201E] italic leading-relaxed">
-                &ldquo;{rev.text}&rdquo;
+              <p className="text-xs text-[#22201E] leading-relaxed italic">&ldquo;{rev.text}&rdquo;</p>
+
+              <p className="text-[11px] font-semibold text-[#543c2f]">
+                Item: {rev.product || 'Handcrafted Studio Piece'}
               </p>
             </div>
 
-            <div className="pt-3 border-t border-[#E8E4DC] space-y-2">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-serif font-bold text-xs text-[#22201E]">{rev.author}</p>
-                  <p className="text-[10px] text-[#6E6B65]">{rev.location}</p>
-                </div>
-                <span className="text-[10px] font-semibold text-[#543c2f] max-w-[120px] truncate text-right">
-                  {rev.product}
-                </span>
+            <div className="pt-3 border-t border-[#E8E4DC] flex items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-[#22201E]">{rev.author}</p>
+                <p className="text-[10px] text-[#6E6B65]">{rev.location}</p>
               </div>
-
-              <button
-                onClick={() => togglePublish(rev.id)}
-                className={`w-full py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                  rev.isPublished
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : 'bg-stone-50 text-stone-600 border border-stone-200'
-                }`}
-              >
-                {rev.isPublished ? 'Published on Site' : 'Hidden'}
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => openEdit(rev)}
+                  className="p-1.5 rounded-lg hover:bg-[#F4EDE1] text-[#543c2f]"
+                  title="Edit"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => handleDelete(rev)}
+                  className="p-1.5 rounded-lg hover:bg-red-50 text-red-600"
+                  title="Delete"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => togglePublish(rev.id)}
+                  className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border transition-colors ${
+                    rev.isPublished
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                      : 'bg-[#F4EDE1] text-[#6E6B65] border-[#E8E4DC] hover:bg-[#E8E4DC]'
+                  }`}
+                >
+                  {rev.isPublished ? 'Published' : 'Hidden'}
+                </button>
+              </div>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Add / Edit Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl border border-[#E8E4DC] max-w-md w-full p-6 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E8E4DC] pb-3">
+              <h2 className="font-serif text-lg font-bold text-[#22201E]">
+                {editing ? 'Edit Testimonial' : 'Add Testimonial'}
+              </h2>
+              <button
+                onClick={() => setModalOpen(false)}
+                className="p-1.5 rounded-xl hover:bg-[#F4EDE1] text-[#6E6B65]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSave} className="space-y-3.5 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-[#22201E] mb-1">Customer Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={form.author}
+                    onChange={(e) => setForm({ ...form, author: e.target.value })}
+                    className="w-full bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/25"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#22201E] mb-1">Location</label>
+                  <input
+                    type="text"
+                    value={form.location}
+                    onChange={(e) => setForm({ ...form, location: e.target.value })}
+                    className="w-full bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/25"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-[#22201E] mb-1">Product Name</label>
+                  <input
+                    type="text"
+                    value={form.product}
+                    onChange={(e) => setForm({ ...form, product: e.target.value })}
+                    className="w-full bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/25"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-[#22201E] mb-1">Rating (1-5)</label>
+                  <select
+                    value={form.rating}
+                    onChange={(e) => setForm({ ...form, rating: Number(e.target.value) })}
+                    className="w-full bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/25"
+                  >
+                    {[5, 4, 3, 2, 1].map((n) => (
+                      <option key={n} value={n}>
+                        {n} Stars
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-[#22201E] mb-1">Review Quote *</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={form.text}
+                  onChange={(e) => setForm({ ...form, text: e.target.value })}
+                  className="w-full bg-[#FCFAF6] border border-[#E8E4DC] rounded-xl px-3.5 py-2.5 text-[#22201E] focus:outline-none focus:ring-2 focus:ring-[#543c2f]/25"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={form.isPublished}
+                  onChange={(e) => setForm({ ...form, isPublished: e.target.checked })}
+                  className="w-4 h-4 rounded accent-[#543c2f]"
+                />
+                <span className="font-semibold text-[#22201E]">Publish on Homepage</span>
+              </label>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-[#E8E4DC] text-[#6E6B65] hover:bg-[#FAF7F2] font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-[#543c2f] hover:bg-[#674937] text-white font-bold shadow-soft"
+                >
+                  Save Review
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

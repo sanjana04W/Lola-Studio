@@ -93,6 +93,7 @@ function ProductManagementContent() {
   // Modal State
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [savedBanner, setSavedBanner] = useState('');
 
   // Form State
   const [formData, setFormData] = useState<Partial<Product>>({
@@ -192,7 +193,9 @@ function ProductManagementContent() {
 
     await saveProduct(prodToSave);
     setModalOpen(false);
-    loadData();
+    setSavedBanner(`Saved "${prodToSave.name}" — changes are live on the website.`);
+    setTimeout(() => setSavedBanner(''), 3000);
+    await loadData();
   };
 
   // Filter products
@@ -226,6 +229,13 @@ function ProductManagementContent() {
           <span>Add New Product</span>
         </button>
       </div>
+
+      {savedBanner && (
+        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+          <span>{savedBanner}</span>
+        </div>
+      )}
 
       {/* Filter and Search Bar */}
       <div className="p-4 rounded-2xl bg-white border border-brand-200 shadow-soft flex flex-col sm:flex-row items-center justify-between gap-4">

@@ -6,8 +6,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
-import { createOrder } from '@/services/storeService';
-import { SRI_LANKA_DISTRICTS } from '@/lib/initialData';
+import { createOrder, getStoreSettings } from '@/services/storeService';
+import { SRI_LANKA_DISTRICTS, DEFAULT_STORE_SETTINGS } from '@/lib/initialData';
 import { trackInitiateCheckout, trackPurchase } from '@/lib/pixel';
 import {
   ShieldCheck,
@@ -81,6 +81,19 @@ export default function CheckoutPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [orderCompleted, setOrderCompleted] = useState(false);
 
+  const [storeConfig, setStoreConfig] = useState(DEFAULT_STORE_SETTINGS);
+
+  useEffect(() => {
+    const loadSettings = () => getStoreSettings().then(setStoreConfig);
+    loadSettings();
+    window.addEventListener('lola:store-updated', loadSettings);
+    window.addEventListener('storage', loadSettings);
+    return () => {
+      window.removeEventListener('lola:store-updated', loadSettings);
+      window.removeEventListener('storage', loadSettings);
+    };
+  }, []);
+
   useEffect(() => {
     if (cart.length > 0) trackInitiateCheckout(subtotal, cart.length);
   }, [cart, subtotal]);
@@ -119,12 +132,12 @@ export default function CheckoutPage() {
     );
   }
 
-  const isFreeDelivery = subtotal >= 10000;
+  const isFreeDelivery = subtotal >= (storeConfig.freeDeliveryThreshold ?? 10000);
   const deliveryFee = isFreeDelivery
     ? 0
     : formData.district === 'Colombo' || formData.district === 'Gampaha'
-    ? 350
-    : 450;
+    ? (storeConfig.codFeeColombo ?? 350)
+    : (storeConfig.codFeeOther ?? 450);
   const grandTotal = subtotal + deliveryFee;
 
   const handleChange = (
